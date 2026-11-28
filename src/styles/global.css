@@ -679,9 +679,9 @@ blockquote.hmw { margin: 0; padding-block: var(--s-6); }
 .cd__tabs a.is-on { color: var(--ink); }
 
 /* ---------- the opening: label, a one-line title, the facts across the column, then one plate ---------- */
-.cd__open, .cd__sec, .cd__sub { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .cd__open, .cd__sec, .cd__sub { grid-template-columns: subgrid; } }
-.cd__open > *, .cd__sec > *, .cd__sub > * { grid-column: 1 / -1; min-width: 0; }
+.cd__open, .cd__sec { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .cd__open, .cd__sec { grid-template-columns: subgrid; } }
+.cd__open > *, .cd__sec > * { grid-column: 1 / -1; min-width: 0; }
 .cd__open > .label { margin-bottom: var(--s-2); }
 .cd__open h1 { font-family: var(--serif); font-weight: var(--w-serif); font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--track-heading); text-wrap: balance; }
 .cd__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--gutter); margin-block: var(--s-6) var(--s-7); }
@@ -689,47 +689,20 @@ blockquote.hmw { margin: 0; padding-block: var(--s-6); }
 .cd__facts div { display: grid; gap: var(--s-1); align-content: start; }
 .cd__facts dd { font-size: var(--fs-small); line-height: var(--lh-text); color: var(--ink); }
 
-/* ---------- a section: label, heading, text; then the visual well below it ---------- */
-.cd__sec, .cd__sub { row-gap: var(--s-6); scroll-margin-top: var(--s-7); }
-.cd__sub { margin-top: var(--s-8); }
-@media (min-width: 1024px) { .cd__sec, .cd__sub { row-gap: var(--s-8); } .cd__sub { margin-top: var(--s-9); } }
-@media (min-width: 1024px) { .cd__sec > .cd__text, .cd__sub > .cd__text { grid-column: 1 / span 5; } }
-.cd__text { display: grid; row-gap: var(--s-4); }
-.cd__text > .label { margin-bottom: calc(var(--s-2) - var(--s-4)); }
+/* ---------- a section: one pattern everywhere. A label, a heading, plain paragraphs; then a visual with a one-line
+   caption. Four text styles in all: the mono label, the serif heading, the sans reading text, the small caption ---------- */
+.cd__sec { row-gap: var(--s-7); scroll-margin-top: var(--s-7); }
+@media (min-width: 1024px) { .cd__sec > .cd__text { grid-column: 1 / span 6; } }
+.cd__text { display: grid; row-gap: var(--s-5); max-width: var(--measure-card); }
+.cd__text > .label { margin-bottom: calc(var(--s-2) - var(--s-5)); }
 .cd__text h2, .cd__text h3 { font-family: var(--serif); font-weight: var(--w-serif); font-size: var(--fs-subheading); line-height: var(--lh-heading); letter-spacing: var(--track-heading); color: var(--ink); text-wrap: balance; }
-.cd__text p:not(.label), .cd__pair p, .cd__pair li, .cd__list p, .cd__stat p { max-width: var(--measure-note); font-size: var(--fs-small); line-height: var(--lh-text); color: var(--ink-2); text-wrap: pretty; }
+.cd__text p:not(.label), .cd__text li { font-size: var(--fs-body-s); line-height: var(--lh-body); color: var(--ink-2); text-wrap: pretty; }
+.cd__text ul { display: grid; row-gap: var(--s-2); margin-top: calc(var(--s-3) - var(--s-5)); }
+.cd__text li { position: relative; padding-left: var(--s-5); }
+.cd__text li::before { content: "\2013"; position: absolute; left: 0; color: var(--ink-3); }
 .cd strong { font-weight: var(--w-strong); color: var(--ink); }
-
-/* two short blocks side by side: a small title in ink, then a line or a list */
-.cd__pair { display: grid; row-gap: var(--s-6); }
-.cd__pair > div { display: grid; gap: var(--s-2); align-content: start; }
-.cd__pair h4, .cd__list h4 { font-size: var(--fs-small); line-height: var(--lh-text); font-weight: var(--w-strong); color: var(--ink); }
-.cd__pair ul { display: grid; gap: var(--s-1); }
-.cd__pair li { position: relative; padding-left: var(--s-4); }
-.cd__pair li::before { content: "\2013"; position: absolute; left: 0; color: var(--ink-3); }
-/* what people said: serif italic in ink, staggered like panels on an exhibition wall */
-.cd__pair--quiet { row-gap: var(--s-7); }
-.cd__pair--quiet p { font-family: var(--serif); font-style: italic; font-size: var(--fs-nav); line-height: var(--lh-snug); color: var(--ink); }
-@media (min-width: 768px) { .cd__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); } }
-@media (min-width: 1024px) {
-  .cd__pair { grid-template-columns: subgrid; }
-  .cd__pair > :nth-child(odd) { grid-column: 1 / span 4; }
-  .cd__pair > :nth-child(even) { grid-column: 5 / span 4; }
-  .cd__pair--quiet > :nth-child(even) { padding-top: var(--s-7); }
-}
-
-/* numbers: set as text, not on a plate. A big serif figure, a line under it */
-.cd__stats { display: grid; row-gap: var(--s-6); }
-.cd__stat { display: grid; gap: var(--s-2); align-content: start; }
-.cd__num { font-family: var(--serif); font-weight: var(--w-serif-light); font-size: var(--fs-title); line-height: var(--lh-tight); letter-spacing: var(--track-display); color: var(--ink); }
-@media (min-width: 768px) { .cd__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); } }
-@media (min-width: 1024px) { .cd__stats { grid-template-columns: subgrid; } .cd__stat:nth-child(odd) { grid-column: 1 / span 4; } .cd__stat:nth-child(even) { grid-column: 5 / span 4; } }
-
-/* a numbered list, for takeaways */
-.cd__list { display: grid; gap: var(--s-5); counter-reset: cd; }
-.cd__list li { display: grid; grid-template-columns: var(--s-7) minmax(0, 1fr); counter-increment: cd; }
-.cd__list li::before { content: counter(cd, decimal-leading-zero); font-family: var(--mono); font-size: var(--fs-label); line-height: var(--lh-text); letter-spacing: var(--track-mono); color: var(--ink-3); }
-.cd__list li > div { display: grid; gap: var(--s-1); }
+/* a second part inside a section: the same heading, with more room above it */
+.cd__more { margin-top: var(--s-8); scroll-margin-top: var(--s-7); }
 
 /* ---------- plates: every visual on the same neutral ground, all one shape (3 : 2 of the column), so the page
    keeps one rhythm. Phones are sized from the plate's width, so a row of them always sits inside it ---------- */
@@ -754,14 +727,8 @@ blockquote.hmw { margin: 0; padding-block: var(--s-6); }
 @media (max-width: 767px) { .cd__plate:has(.cd__flow) { aspect-ratio: auto; padding: var(--s-6) var(--s-4); } .cd__flow { width: 100%; } }
 /* the opening: the project's own cover, in full colour, whole at its own shape */
 .cd__cover { width: 100%; height: auto; aspect-ratio: var(--cover-ratio); object-fit: cover; }
-/* the caption: what it is in ink, the detail in grey, small */
-.cd__cap { display: flex; flex-wrap: wrap; column-gap: var(--s-2); font-size: var(--fs-label-l); line-height: var(--lh-text); color: var(--ink-3); }
-.cd__cap span:first-child { color: var(--ink); }
-.cd__cap span:first-child:not(:last-child)::after { content: " /"; color: var(--ink-3); }
-
-/* a single line set apart, like a quote on the wall */
-.cd__line { font-family: var(--serif); font-style: italic; font-weight: var(--w-serif-light); font-size: var(--fs-heading); line-height: var(--lh-heading); color: var(--ink); max-width: 26ch; text-wrap: balance; padding-block: var(--s-6); }
-@media (min-width: 1024px) { .cd__sub > .cd__line { grid-column: 2 / span 6; } }
+/* the caption: one short grey line */
+.cd__cap { font-size: var(--fs-small); line-height: var(--lh-text); color: var(--ink-3); }
 
 .cd__photos { display: grid; gap: var(--gutter); }
 @media (min-width: 768px) { .cd__photos { grid-template-columns: 1.217fr 1.626fr; } }
