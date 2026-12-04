@@ -1,8 +1,9 @@
-// Homepage motion (hero D). One requestAnimationFrame loop drives the reel, the index marker, the cursor pill,
+// Homepage motion (hero D). One requestAnimationFrame loop drives the reel, the index marker, the cursor,
 // and the vibe; everything is written straight to element styles, nothing re-renders.
 // Values follow Ian's prototype (HeroQuiet.dc.html), designed at 1440 x 900.
 
 import { startWarp } from './warp.js';
+import { startCursor } from './cursor.js';
 
 // the vibe: the site's one accent. Stops and base are rgb; the swatches in reel.css use the same values.
 const VIBES = [
@@ -14,7 +15,6 @@ const VIBES = [
 // Crate's material until it has a mockup: three soft blobs drifting over a pale base
 const CRATE = { base: 'rgb(240, 241, 236)', blobs: [[66, 40, '201,220,236', 48], [24, 72, '233,229,201', 46], [40, 18, '214,228,210', 40]] };
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp3 = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const rgb = (a) => a.map(Math.round).join(', ');
 const spring = (s, key, target, k, damp) => { s['v' + key] += (target - s[key]) * k; s['v' + key] *= damp; s[key] += s['v' + key]; };
@@ -33,7 +33,6 @@ const init = () => {
 
   const items = $$('[data-reel] > li'), N = items.length / 2, caps = items.map((li) => li.querySelector('.card__cap'));
   const goes = $$('[data-go]'), markEl = $('[data-mark]');
-  const pillEl = $('[data-pill]'), pillName = $('[data-pill-name]');
   const mats = $$('[data-mat]'), dapples = $$('[data-dapple]'), swatches = $$('[data-sw]'), clock = $('[data-clock]');
 
   // ---- vibe ----
@@ -49,9 +48,8 @@ const init = () => {
   showVibe(); paint();
 
   // ---- state ----
-  let mouse = null, hovCard = -1;
   let target = 0, cur = 0, vel = 0, step = 470, snapT = 0;
-  const ind = { y: 0, vy: 0, h: 6 }, pill = { x: 0, vx: 0, y: 0, vy: 0, o: 0, vo: 0 };
+  const ind = { y: 0, vy: 0, h: 6 };
   const active = () => { const k = Math.round(cur / step); return ((k % N) + N) % N; };
   const goTo = (i) => { const k = Math.round(target / step), c = ((k % N) + N) % N; target = (k + i - c) * step; };
   const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { target = Math.round(target / step) * step; }, 180); };
@@ -79,12 +77,8 @@ const init = () => {
     const d = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
     if (d) { e.preventDefault(); target = (Math.round(target / step) + d) * step; }
   }, on);
-  addEventListener('mousemove', (e) => { mouse = { x: e.clientX, y: e.clientY }; }, on);
-  document.addEventListener('mouseleave', () => { mouse = null; }, on);
   items.forEach((li) => {
     const p = Number(li.dataset.p), a = li.querySelector('a');
-    a.addEventListener('mouseenter', () => { hovCard = p; pillName.textContent = 'View ' + a.dataset.name; }, on);
-    a.addEventListener('mouseleave', () => { if (hovCard === p) hovCard = -1; }, on);
     a.addEventListener('focus', () => { if (wide.matches) goTo(p); }, on);
   });
   goes.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go)), on));
@@ -117,12 +111,6 @@ const init = () => {
     spring(ind, 'y', goes[a].offsetTop, 0.12, 0.72);   // the active row's top
     ind.h = 6 + Math.min(22, Math.abs(ind.y - prevY) * 4);
     markEl.style.transform = `translateY(${(ind.y + 13 - ind.h / 2).toFixed(1)}px) scaleY(${(ind.h / 6).toFixed(3)})`;
-    const show = hovCard >= 0 && mouse;
-    if (show) { spring(pill, 'x', mouse.x + 16, 0.25, 0.6); spring(pill, 'y', mouse.y + 18, 0.25, 0.6); }
-    spring(pill, 'o', show ? 1 : 0, 0.2, 0.6);
-    const o = clamp(pill.o, 0, 1);
-    pillEl.style.opacity = o.toFixed(3);
-    pillEl.style.transform = `translate(${pill.x.toFixed(1)}px, ${pill.y.toFixed(1)}px) scale(${(0.85 + 0.15 * o).toFixed(3)})`;
     // Crate's material and its dappled light drift slowly
     const drift = !calm.matches;
     mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, drift, 2); });
@@ -133,6 +121,8 @@ const init = () => {
   const warpEl = $('[data-warp]');
   let warp = null;
   if (warpEl && !calm.matches) { try { warp = startWarp(warpEl, items, { mat: CRATE }); } catch (e) { warp = null; } }
+
+  const cursor = startCursor({ root, signal: ac.signal });
 
   // ---- one loop ----
   let raf = 0;
@@ -147,6 +137,7 @@ const init = () => {
     vel = cur - prev;
     if (wide.matches) { drawReel(t); warp?.draw(vel, step); }
     else mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, !calm.matches, 2); });
+    cursor?.draw();
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);

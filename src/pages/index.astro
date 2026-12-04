@@ -70,7 +70,17 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
       <span class="index__mark" data-mark aria-hidden="true"></span>
     </nav>
     <canvas class="warp" data-warp aria-hidden="true"></canvas>
-    <div class="pill" data-pill aria-hidden="true"><span data-pill-name>View</span></div>
+    <!-- the cursor (src/scripts/cursor.js), desktop with a mouse only -->
+    <div class="cur" data-cur aria-hidden="true"><span class="cur__shape"><span class="cur__label">View<span class="cur__name" data-cur-name></span></span></span></div>
+    <div class="cur-ring" data-cur-ring aria-hidden="true"><span class="cur-ring__shape"><span class="cur-ring__label">View</span></span></div>
+    {import.meta.env.DEV && (
+      <div class="dev-switch" role="group" aria-label="Cursor (dev only)">
+        <span class="mono">Cursor</span>
+        <button type="button" data-dev-cur="a">A · Dot</button>
+        <button type="button" data-dev-cur="b">B · Ring</button>
+        <button type="button" data-dev-cur="c">C · Invert</button>
+      </div>
+    )}
   </div>
 </Fresh>
 
