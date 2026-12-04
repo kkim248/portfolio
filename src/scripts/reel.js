@@ -217,21 +217,9 @@ const init = () => {
     dapples.forEach((s) => { s.style.transform = drift ? `translate(${(Math.sin((t + 1800) / 4300) * 26).toFixed(1)}px, ${(Math.cos((t + 1800) / 5100) * 18).toFixed(1)}px) rotate(-8deg)` : 'rotate(-8deg)'; });
   };
 
-  // the leaf light, a whisper of the old site's: thin leaf shadows over the whole page, white sun (only the shadows
-  // show), no branch, no colour wash, no motes, the covers almost untouched. Strength is a fraction of the old light;
-  // the dev-only bar compares a few (?s=25|35|45)
-  const LOOK = { strength: 0.35, flower: 0, wash: 0, motes: 0, img: 0.75, corner: 0, sun: [1, 1, 1] };
-  const setStrength = (pc) => { light.look = { ...LOOK, strength: pc / 100 }; };
-  const s0 = Number(new URLSearchParams(location.search).get('s'));
-  setStrength([25, 35, 45].includes(s0) ? s0 : 35);
-  $$('[data-dev-s]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(Math.round(light.look.strength * 100) === Number(b.dataset.devS)));
-    b.addEventListener('click', () => {
-      setStrength(Number(b.dataset.devS));
-      $$('[data-dev-s]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      history.replaceState(null, '', `?s=${b.dataset.devS}`);
-    });
-  });
+  // the leaf light as a texture: a whisper of the old site's, 25% of its strength. Thin leaf shadows over the whole
+  // page, white sun (only the shadows show), no branch, no colour wash, no motes, the covers almost untouched
+  light.look = { strength: 0.25, flower: 0, wash: 0, motes: 0, img: 0.75, corner: 0, sun: [1, 1, 1] };
   startLight();
 
   // ---- one loop ----

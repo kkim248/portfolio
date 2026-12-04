@@ -82,14 +82,6 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
       <span class="index__mark" data-mark aria-hidden="true"></span>
     </nav>
     <div class="pill" data-pill aria-hidden="true"><span data-pill-name>View</span></div>
-    {import.meta.env.DEV && (
-      <div class="dev-switch" role="group" aria-label="Light strength (dev only)">
-        <span class="mono">Light</span>
-        <button type="button" data-dev-s="25">25%</button>
-        <button type="button" data-dev-s="35">35%</button>
-        <button type="button" data-dev-s="45">45% (A)</button>
-      </div>
-    )}
   </div>
 </Fresh>
 
