@@ -69,6 +69,7 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
       {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
       <span class="index__mark" data-mark aria-hidden="true"></span>
     </nav>
+    <canvas class="warp" data-warp aria-hidden="true"></canvas>
     <div class="pill" data-pill aria-hidden="true"><span data-pill-name>View</span></div>
   </div>
 </Fresh>

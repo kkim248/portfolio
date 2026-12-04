@@ -2,6 +2,8 @@
 // and the vibe; everything is written straight to element styles, nothing re-renders.
 // Values follow Ian's prototype (HeroQuiet.dc.html), designed at 1440 x 900.
 
+import { startWarp } from './warp.js';
+
 // the vibe: the site's one accent. Stops and base are rgb; the swatches in reel.css use the same values.
 const VIBES = [
   { name: 'Sage', acc: [127, 163, 107], c: [[190, 218, 176], [236, 228, 170], [160, 200, 180]], base: [228, 237, 220] },
@@ -48,7 +50,7 @@ const init = () => {
 
   // ---- state ----
   let mouse = null, hovCard = -1;
-  let target = 0, cur = 0, step = 470, snapT = 0;
+  let target = 0, cur = 0, vel = 0, step = 470, snapT = 0;
   const ind = { y: 0, vy: 0, h: 6 }, pill = { x: 0, vx: 0, y: 0, vy: 0, o: 0, vo: 0 };
   const active = () => { const k = Math.round(cur / step); return ((k % N) + N) % N; };
   const goTo = (i) => { const k = Math.round(target / step), c = ((k % N) + N) % N; target = (k + i - c) * step; };
@@ -127,16 +129,23 @@ const init = () => {
     dapples.forEach((s) => { s.style.transform = drift ? `translate(${(Math.sin((t + 1800) / 4300) * 26).toFixed(1)}px, ${(Math.cos((t + 1800) / 5100) * 18).toFixed(1)}px) rotate(-8deg)` : 'rotate(-8deg)'; });
   };
 
+  // the covers warp as the reel moves (src/scripts/warp.js); not with reduced motion, where the DOM cards stay
+  const warpEl = $('[data-warp]');
+  let warp = null;
+  if (warpEl && !calm.matches) { try { warp = startWarp(warpEl, items, { mat: CRATE }); } catch (e) { warp = null; } }
+
   // ---- one loop ----
   let raf = 0;
   const frame = (t) => {
+    const prev = cur;
     cur += (target - cur) * (calm.matches ? 0.3 : 0.085);
     const V = VIBES[vibe];
     if (Math.abs(pal.base[0] - V.base[0]) + Math.abs(pal.acc[0] - V.acc[0]) + Math.abs(pal.c[1][2] - V.c[1][2]) > 0.05) {
       pal.acc = lerp3(pal.acc, V.acc, 0.06); pal.base = lerp3(pal.base, V.base, 0.06);
       pal.c = pal.c.map((c, j) => lerp3(c, V.c[j], 0.06)); paint();
     }
-    if (wide.matches) drawReel(t);
+    vel = cur - prev;
+    if (wide.matches) { drawReel(t); warp?.draw(vel, step); }
     else mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, !calm.matches, 2); });
     raf = requestAnimationFrame(frame);
   };
