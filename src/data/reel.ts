@@ -1,5 +1,5 @@
 // The homepage reel (hero D). Covers: Ian's mockups, exported from moobercover.png and buzzitmockup.png (5760 x 4096)
-// at 2400px. Crate's cover (2026-12-03) is a close-up of the live app on Crate's navy with its logo's five bars, rendered from
+// at 2400px. Crate's cover (2026-12-03) is a close-up of the live app on Crate's navy, lit by soft glows in its stage colours, rendered from
 // exports/crate-cover/cover.html at 2400 x 1706.
 import moober from '../assets/reel/moober.jpg';
 import buzzit from '../assets/reel/buzzit.jpg';
