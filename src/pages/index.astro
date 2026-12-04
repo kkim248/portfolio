@@ -48,7 +48,6 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
         <dd class="vibes">{vibes.map((v, i) => <button class={`sw sw--${v.toLowerCase()}`} type="button" data-sw={i} aria-label={`${v} vibe`} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}</dd>
       </dl>
       <div class="floor" data-floor>
-        <div class="floor__line"></div>
         <div class="floor__shadow" data-shadow></div>
         <button class="blob" type="button" aria-label="Say hi" data-blob>
           <svg class="ch blob__ink" viewBox="0 0 84 76" aria-hidden="true"><path class="ch__wash" data-wash/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><path class="ch__line" data-line/></svg>
@@ -78,10 +77,18 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
     </ul>
 
     <nav class="index" aria-label="Projects">
-      {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
+      {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}><span class="index__name">{p.name}</span><span class="index__more"><span><span class="index__desc">{p.desc}</span><span class="mono">{p.tag}</span></span></span></button>)}
       <span class="index__mark" data-mark aria-hidden="true"></span>
     </nav>
     <div class="pill" data-pill aria-hidden="true"><span data-pill-name>View</span></div>
+    {import.meta.env.DEV && (
+      <div class="dev-switch" role="group" aria-label="Layout (dev only)">
+        <span class="mono">Layout</span>
+        <button type="button" data-dev-lay="now">Now</button>
+        <button type="button" data-dev-lay="a">A · Aligned</button>
+        <button type="button" data-dev-lay="b">B · Aligned + details</button>
+      </div>
+    )}
   </div>
 </Fresh>
 

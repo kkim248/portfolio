@@ -97,6 +97,19 @@ const init = () => {
   };
   measure();
   addEventListener('resize', measure);
+  // layout versions (dev bar): in a and b the cards hang from the paragraph's line instead of the middle of the screen
+  const hung = () => root.dataset.lay === 'a' || root.dataset.lay === 'b';
+  try { const l = new URLSearchParams(location.search).get('lay'); if (l) root.dataset.lay = l; } catch (e) {}
+  $$('[data-dev-lay]').forEach((b) => {
+    b.setAttribute('aria-pressed', String((root.dataset.lay || 'now') === b.dataset.devLay));
+    b.addEventListener('click', () => {
+      root.dataset.lay = b.dataset.devLay;
+      $$('[data-dev-lay]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      history.replaceState(null, '', b.dataset.devLay === 'now' ? location.pathname : `?lay=${b.dataset.devLay}`);
+      requestAnimationFrame(measure);
+    });
+  });
+  if (root.dataset.lay) requestAnimationFrame(measure);
   wide.addEventListener('change', measure);
 
   // ---- input ----
@@ -194,7 +207,7 @@ const init = () => {
       let y = ((i * step - cur) % total + total) % total;
       if (y > total - step * 2) y -= total;
       const dist = Math.abs(y) / far;
-      li.style.transform = `translateY(${(y - cardH / 2).toFixed(1)}px) scale(${(1 - Math.min(0.08, dist * 0.1)).toFixed(4)})`;
+      li.style.transform = `translateY(${(y - (hung() ? 0 : cardH / 2)).toFixed(1)}px) scale(${(1 - Math.min(0.08, dist * 0.1)).toFixed(4)})`;
       li.style.opacity = (1 - Math.min(0.55, dist * 0.6)).toFixed(3);
       caps[i].style.opacity = Math.max(0, 1 - Math.abs(y) / (step * 0.6)).toFixed(3);   // only the centred card is captioned
       li.style.visibility = Math.abs(y) > step * 2.6 ? 'hidden' : '';
@@ -202,7 +215,7 @@ const init = () => {
     const a = active();
     goes.forEach((b, i) => b.setAttribute('aria-current', String(i === a)));
     const prevY = ind.y;
-    spring(ind, 'y', a * 26, 0.12, 0.72);
+    spring(ind, 'y', goes[a].offsetTop, 0.12, 0.72);   // the active row's top (rows can open in version b)
     ind.h = 6 + Math.min(22, Math.abs(ind.y - prevY) * 4);
     markEl.style.transform = `translateY(${(ind.y + 13 - ind.h / 2).toFixed(1)}px) scaleY(${(ind.h / 6).toFixed(3)})`;
     const show = hovCard >= 0 && mouse;
