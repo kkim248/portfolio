@@ -108,6 +108,7 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .card:hover .card__art { transform: scale(1.03); }
 .card__art--moober { object-position: center 30%; }
 .card__art--buzzit { object-position: center 35%; }
+.card__art--crate { object-position: center 30%; }
 .card__mat { background-color: rgb(240, 241, 236); }
 .card__dapple, .card__grain { position: absolute; pointer-events: none; mix-blend-mode: multiply; }
 .card__dapple { left: -26.67%; top: -30.77%; width: 150%; height: 159%; opacity: 0.18; }
