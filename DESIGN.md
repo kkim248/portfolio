@@ -431,3 +431,15 @@ The canvases and cursor live in `Base.astro` with `transition:persist`, so they 
 - **Homepage nav on phones.** It matches the inner pages: the name on the left and Work, About, Résumé across on the right. The "Product designer" line under the name is hidden below 768, because the Profile says it.
 - **How much light, per page** (October 2026). Ian found the light too heavy a brand to build on, so it now steps back everywhere except the homepage's first screen: `LEVELS` in `light.js` (start, after the first screen). Home is 1 then 0.2. Case studies (`data-light="quiet"`) are 1 then 0.18. About and 404 (`data-light="soft"`) are 0.26 then 0.2. The warm and cool colour wash fades with it, so a quiet page reads as paper with faint leaf shadows instead of a blue cast.
 
+
+## New site: hero D (branch `home-reel`, 2026-12-03)
+
+A fresh start, built from Ian's prototype `HeroQuiet.dc.html` and the "Homepage handoff (hero D)" brief. The old site stays as a backup: the `redesign` branch (its Vercel preview), the tag `backup/redesign-2026-12-03`, and the old homepage at `/old` on this branch. About and the case studies still use the old system until they are redone.
+
+- **Files.** Layout `src/layouts/Fresh.astro`, tokens and styles `src/styles/reel.css`, homepage `src/pages/index.astro`, reel data `src/data/reel.ts`, motion `src/scripts/reel.js`.
+- **Page.** White (`#FFFFFF`), no paper, no grain, no serif. Instrument Sans 400/500 everywhere (14px, line-height 1.55; nav 15px), Geist Mono 11px uppercase for labels.
+- **Colour.** Ink `#1F221E`, text `#3F463C`, muted `#6B7567`, inactive `#8A9386`. One accent, the **vibe** (Sage default, Blush, Sky, Butter). Its palette lives in `VIBES` in `reel.js`; the loop eases it per frame and writes `--acc`, `--acc-rgb`, `--v0..2` and `--vbase` on `:root`. Everything accented reads those variables: the blob, the floor line, the index marker, the pill dot, the card glow. The choice is saved in `localStorage` (`vibe`) and applied before first paint.
+- **Desktop (≥1100 wide and ≥640 tall).** One fixed screen. The sidebar is on the 48px left edge, with the blob's floor 48px from the bottom. The reel is centred between the sidebar and the index; a card is 600px wide at 1440 x 900 (`min(66.667svh, 100vw - 520px, 920px)`). The index sits on the right at 40% of the height, and the nav at the top right. The wheel and the arrow keys drive the reel, which eases (0.085 per frame), snaps 180ms after the wheel stops, and loops.
+- **Phones and small windows.** One plain column with native scroll: name and nav, sidebar text, the blob's floor, then the cards. The index and the copies of the list are hidden.
+- **The blob.** It lives only on its floor (centre 44 to 208px from the floor's left edge). Reduced motion: no wandering, hops or drift; it still blinks and its eyes still follow.
+- **Audit.** `node scripts/audit-css.mjs src/styles/reel.css`. Expected: font-face weight range, focus radius and glow centring; swatch stops as colour literals; `sw--*` and `card__art--*` reported unused because their names are built in the template.

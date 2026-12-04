@@ -1,0 +1,43 @@
+---
+// The new site (hero D, 2026-12-03): white page, Instrument Sans for everything, Geist Mono for small labels,
+// one accent colour (the "vibe"). Tokens: src/styles/reel.css. No light, no paper, no page transitions.
+import '@fontsource-variable/instrument-sans/wght.css';
+import '../styles/reel.css';
+
+interface Props { title?: string; description?: string }
+const {
+  title = 'Ian Kim, product designer',
+  description = 'Ian Kim is a product designer and a senior at UC Davis, and the only designer on two live student apps.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ian Kim">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)}>
+  <meta property="og:image" content={new URL('/og.jpg', Astro.site)}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- the saved vibe is applied before first paint, so the colour never flashes from the default -->
+  <script is:inline>
+    try { var v = localStorage.getItem('vibe'); if (v) document.documentElement.dataset.vibe = v; } catch (e) {}
+  </script>
+  <!-- Vercel Web Analytics -->
+  <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script is:inline defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="fresh">
+  <slot />
+</body>
+</html>

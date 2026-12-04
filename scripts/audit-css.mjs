@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { globSync } from 'node:fs';
 
-const css = readFileSync('src/styles/global.css', 'utf8');
+const file = process.argv[2] || 'src/styles/global.css';   // node scripts/audit-css.mjs src/styles/reel.css for the new site
+const css = readFileSync(file, 'utf8');
 const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
 const body = css.replace(root, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const props = ['font-size', 'line-height', 'letter-spacing', 'font-weight', 'border-radius', 'box-shadow', 'gap', 'padding', 'margin', 'margin-top'];
