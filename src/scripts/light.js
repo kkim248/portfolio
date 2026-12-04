@@ -8,7 +8,9 @@ const PALETTE = { sun: [0.995, 0.975, 0.935], shade: [0.79, 0.805, 0.75], warm: 
    shade: leaf shadows and the colour wash, multiplied onto the page
    glint: points of sun shimmering through the leaves and a soft bloom, screened onto the page
    Both share one leaf field, so glints always sit in the gaps between the shadows. */
-export const light = { hover: null, morph: null, tint: null };   // tint: rgb 0..1 that the shade leans toward a little (the new site's vibe)
+export const light = { hover: null, morph: null, tint: null, look: null };
+// the old site's light; the new site passes a quieter look (light.look) with any of these changed
+const LOOK = { strength: 1, flower: 1, wash: 1, motes: 1, img: 0.35, corner: 0, sun: null };   // tint: rgb 0..1 that the shade leans toward a little (the new site's vibe)
 // the cover's flight between pages (set by transition.js): where it started and the element it lands on.
 // Its box is eased the same way as ::view-transition-group(cover), so the light follows it the whole way.
 const MORPH_MS = 900;
@@ -22,6 +24,7 @@ const GLSL_COMMON = `#version 300 es
   precision highp float;
   uniform sampler2D uTex; uniform vec2 uRes; uniform vec2 uTexSize; uniform float uTime; uniform vec2 uPointer;
   uniform vec3 uSun; uniform vec3 uShade; uniform vec3 uWarm; uniform vec3 uCool; uniform vec3 uRose; uniform float uStrength;
+  uniform float uFlowerAmt; uniform float uWashAmt; uniform float uMoteAmt; uniform float uImgAmt; uniform float uCorner;
   uniform float uFade; uniform vec4 uClear; uniform float uClearAmt; uniform sampler2D uFlower;
   uniform vec4 uImgs[16]; uniform int uImgN;
   out vec4 o;
@@ -64,11 +67,11 @@ const GLSL_COMMON = `#version 300 es
   vec2 midUV(vec2 p, float t) { return canopyUV(p, t, 1.75, vec2(0.3, 0.64), 0.55, 1.0, 0.7, 0.95); }
   // where the light is strongest on screen: top right, plus one patch wandering over the statement
   float lightMask(vec2 p, float t) {
-    float base = smoothstep(0.15, 0.95, p.x * 0.85 + (1.0 - p.y) * 0.45);
+    float base = mix(smoothstep(0.15, 0.95, p.x * 0.85 + (1.0 - p.y) * 0.45), smoothstep(0.62, 1.12, p.x * 0.85 + (1.0 - p.y) * 0.45), uCorner);
     vec2 lc = vec2(0.1 + 0.5 * (0.5 + 0.5 * sin(t * 0.055)), 0.76 + 0.06 * sin(t * 0.04));
     vec2 d = (p - lc) * vec2(1.0, 1.9);
     float cloud = 0.25 + 0.75 * sunny(t);
-    return clamp(max(base, exp(-dot(d, d) / 0.05) * 0.85) * cloud * uStrength * uFade, 0.0, 1.0);
+    return clamp(max(base, exp(-dot(d, d) / 0.05) * 0.85 * (1.0 - uCorner)) * cloud * uStrength * uFade, 0.0, 1.0);
   }
   // motes: soft, out-of-focus specks drifting up through the light, nearer ones larger and faster
   float motes(vec2 p, float t) {
@@ -134,7 +137,7 @@ const FS_SHADE = GLSL_COMMON + `
     float reach = smoothstep(1.05, 0.35, p.y + (1.0 - p.x) * 0.35);
     float shM = (1.0 - smoothstep(0.1, 0.34, lum(textureLod(uTex, um, max(lodM, 0.8)).rgb))) * reach;
     float lit = mix(1.0, litF, 0.8) * (1.0 - shM * 0.6);
-    lit *= 1.0 - flowerShadow(p, t, 2.2 + haze * 0.8) * 0.88;   // the nearest and darkest shadow, so nothing reads in front of it
+    lit *= 1.0 - flowerShadow(p, t, 2.2 + haze * 0.8) * 0.88 * uFlowerAmt;   // the nearest and darkest shadow, so nothing reads in front of it
     float inside = hoverMask(p) * clamp(uFade * 4.0, 0.0, 1.0);   // no light, no hover glow
     lit = mix(lit, 1.0, inside);
     vec3 c = mix(uShade, uSun, lit);
@@ -151,9 +154,9 @@ const FS_SHADE = GLSL_COMMON + `
     vec2 sq = vec2(0.45, 1.6);
     float a1 = exp(-dot((ap - g1) * sq, (ap - g1) * sq) / 0.32), a2 = exp(-dot((ap - g2) * sq, (ap - g2) * sq) / 0.4), a3 = exp(-dot((ap - g3) * sq, (ap - g3) * sq) / 0.22);
     vec3 tint = mix(mix(mix(vec3(1.0), uWarm, a1), uCool, a2 * (1.0 - 0.5 * a1)), uRose, a3 * 0.85 * (1.0 - 0.6 * a1));
-    vec3 col = leaf * mix(vec3(1.0), tint, clamp(uFade * 1.2, 0.0, 1.0));   // the colour wash lives with the light: on the hero only
-    col = mix(col, vec3(1.0, 0.995, 0.975), motes(p, t) * clamp(lightMask(p, t) * 1.6, 0.0, 1.0));
-    o = vec4(mix(col, vec3(1.0), imgMask(p) * 0.35), 1.0);
+    vec3 col = leaf * mix(vec3(1.0), tint, clamp(uFade * 1.2, 0.0, 1.0) * uWashAmt);   // the colour wash lives with the light: on the hero only
+    col = mix(col, vec3(1.0, 0.995, 0.975), motes(p, t) * uMoteAmt * clamp(lightMask(p, t) * 1.6, 0.0, 1.0));
+    o = vec4(mix(col, vec3(1.0), imgMask(p) * uImgAmt), 1.0);
   }`;
 
 const FS_GLINT = GLSL_COMMON + `
@@ -245,6 +248,9 @@ export function startLight() {
       gl.uniform1f(U('uClearAmt'), clearAmt);
       gl.uniform4fv(U('uImgs'), boxes); gl.uniform1i(U('uImgN'), n);
       if (light.tint) gl.uniform3fv(U('uShade'), PALETTE.shade.map((v, i) => v + (light.tint[i] - v) * 0.2));
+      const L = { ...LOOK, ...light.look };
+      gl.uniform1f(U('uStrength'), L.strength); gl.uniform1f(U('uFlowerAmt'), L.flower); gl.uniform1f(U('uWashAmt'), L.wash); gl.uniform1f(U('uMoteAmt'), L.motes); gl.uniform1f(U('uImgAmt'), L.img); gl.uniform1f(U('uCorner'), L.corner);
+      gl.uniform3fv(U('uSun'), L.sun || PALETTE.sun);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }
