@@ -166,43 +166,16 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 }
 
 /* ---------- the cursor (src/scripts/cursor.js): desktop with a mouse only ----------
-   over a cover it says what you would open; three versions on the localhost dev bar (?cur=a|b|c) */
-.cur, .cur-ring { display: none; }
+   a small ink dot that trails a touch, swells softly over links and opens into "View Moober" over a cover */
+.cur { display: none; }
 :root.has-cur, :root.has-cur * { cursor: none !important; }
-:root.has-cur .cur, :root.has-cur[data-cur='b'] .cur-ring { display: block; position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }
-:root.has-cur[data-cur='b'] .cur-ring { z-index: 59; }
-.cur__shape, .cur-ring__shape { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--r-full); font-size: var(--fs-pill); white-space: nowrap; transform: translate(-50%, -50%);
-  transition: min-width var(--t-cur) var(--ease), width var(--t-cur) var(--ease), height var(--t-cur) var(--ease), padding var(--t-cur) var(--ease), background-color var(--t-fast) ease, border-color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
-.cur__shape { min-width: 8px; height: 8px; padding: 0; background: var(--ink); color: var(--bg); }
+:root.has-cur .cur { display: block; position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }
+.cur__shape { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; min-width: 8px; height: 8px; padding: 0; border-radius: var(--r-full); background: var(--ink); color: var(--bg); font-size: var(--fs-pill); white-space: nowrap; transform: translate(-50%, -50%);
+  transition: min-width var(--t-cur) var(--ease), height var(--t-cur) var(--ease), padding var(--t-cur) var(--ease), background-color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
 .cur__label { display: block; max-width: 0; overflow: hidden; opacity: 0; transition: max-width var(--t-cur) var(--ease), opacity var(--t-fast) ease; }
 .cur__name { margin-left: 0.3em; }
-.cur.is-out .cur__shape, .cur-ring.is-out .cur-ring__shape { opacity: 0; }
+.cur.is-out .cur__shape { opacity: 0; }
 .cur.is-down .cur__shape { transform: translate(-50%, -50%) scale(0.8); }
-
-/* a, dot */
-:root[data-cur='a'] .cur.is-link .cur__shape { min-width: 36px; height: 36px; background: rgba(var(--shade), 0.12); }
-:root[data-cur='a'] .cur.is-card .cur__shape { height: 34px; padding: 0 var(--s-3); }
-:root[data-cur='a'] .cur.is-card .cur__label { max-width: 240px; opacity: 1; }
-
-/* b, ring */
-:root[data-cur='b'] .cur__shape { min-width: 6px; height: 6px; }
-:root[data-cur='b'] .cur.is-card .cur__shape { opacity: 0; }
-.cur-ring__shape { width: 34px; height: 34px; border: 1px solid rgba(var(--shade), 0.4); color: var(--bg); }
-.cur-ring.is-link .cur-ring__shape { width: 50px; height: 50px; border-color: var(--acc); }
-.cur-ring.is-card .cur-ring__shape { width: 88px; height: 88px; background: var(--ink); border-color: transparent; }
-.cur-ring__label { opacity: 0; transition: opacity var(--t-fast) ease; }
-.cur-ring.is-card .cur-ring__label { opacity: 1; }
-
-/* c, invert */
-:root[data-cur='c'] .cur { mix-blend-mode: difference; }
-:root[data-cur='c'] .cur__shape { min-width: 18px; height: 18px; background: var(--bg); color: var(--ink); }
-:root[data-cur='c'] .cur.is-link .cur__shape { min-width: 48px; height: 48px; }
-:root[data-cur='c'] .cur.is-card .cur__shape { min-width: 96px; height: 96px; }
-:root[data-cur='c'] .cur.is-card .cur__label { max-width: 96px; opacity: 1; }
-:root[data-cur='c'] .cur__name { display: none; }
-
-/* dev only (never built): a bar to switch between versions while comparing */
-.dev-switch { position: fixed; left: 50%; bottom: var(--s-3); z-index: 40; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s-1); padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3); border-radius: var(--r-full); background: var(--pill); box-shadow: var(--shadow-pill); backdrop-filter: blur(8px); }
-.dev-switch button { border: 0; margin: 0; padding: 6px var(--s-3); border-radius: var(--r-full); background: none; font: inherit; font-size: var(--fs-pill); color: var(--muted); white-space: nowrap; }
-.dev-switch button:hover { color: var(--ink); }
-.dev-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.cur.is-link .cur__shape { min-width: 36px; height: 36px; background: rgba(var(--shade), 0.12); }
+.cur.is-card .cur__shape { height: 34px; padding: 0 var(--s-3); }
+.cur.is-card .cur__label { max-width: 240px; opacity: 1; }
