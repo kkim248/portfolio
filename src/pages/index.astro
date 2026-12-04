@@ -14,6 +14,8 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
   <svg aria-hidden="true" width="0" height="0" style="position: absolute">
     <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
     <filter id="dapple" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0065 0.011" numOctaves="2" seed="12" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.22  0 0 0 0 0.27  0 0 0 0 0.2  4.2 0 0 0 -2.15"/><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="wash" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <radialGradient id="wash-fill" cx="36%" cy="34%" r="78%"><stop offset="0" style="stop-color: rgb(var(--v1))"/><stop offset="0.55" style="stop-color: rgb(var(--v0))"/><stop offset="1" style="stop-color: rgb(var(--v2))"/></radialGradient>
   </svg>
 
   <div class="hd">
@@ -21,7 +23,7 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
 
     <header class="hd__top">
       <a class="mark" href="/" aria-label="Ian Kim, home">
-        <span class="mark__blob" data-mini aria-hidden="true"><span class="mark__eye" data-mini-eye></span><span class="mark__eye" data-mini-eye></span></span>Ian Kim
+        <span class="mark__blob" data-mini aria-hidden="true"><svg class="ch mark__ink" viewBox="0 0 84 76" aria-hidden="true"><path class="ch__wash" data-wash/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><path class="ch__line" data-line/></svg><span class="mark__eye" data-mini-eye></span><span class="mark__eye" data-mini-eye></span></span>Ian Kim
       </a>
       <nav class="nav" aria-label="Main">
         <a href="/" aria-current="page">Work</a>
@@ -49,7 +51,7 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
         <div class="floor__line"></div>
         <div class="floor__shadow" data-shadow></div>
         <button class="blob" type="button" aria-label="Say hi" data-blob>
-          <span class="blob__body" data-blob-body><svg class="blob__grain" aria-hidden="true" width="84" height="76"><rect width="84" height="76" filter="url(#grain)"/></svg></span>
+          <svg class="ch blob__ink" viewBox="0 0 84 76" aria-hidden="true"><path class="ch__wash" data-wash/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><path class="ch__line" data-line/></svg>
           <span class="eye" data-eye></span><span class="eye" data-eye></span>
         </button>
       </div>

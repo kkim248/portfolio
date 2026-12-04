@@ -10,6 +10,7 @@
   --dim: #8A9386;
   --hover: #5F6B5B;
   --eye: #2F332E;
+  --line: rgba(31, 34, 30, 0.7);         /* the character's ink line: softer than the type */
   --pill: rgba(255, 255, 255, 0.92);
   --shade: 30, 40, 30;                  /* rgb of every drop shadow */
 
@@ -53,8 +54,6 @@
   --shadow-screen: 0 0 0 1px rgba(var(--shade), 0.06), 0 2px 4px rgba(var(--shade), 0.05), 0 22px 44px -12px rgba(var(--shade), 0.24);
   --shadow-pill: 0 8px 24px rgba(var(--shade), 0.14);
   --glow: 0 34px 60px -26px rgba(var(--acc-rgb), 0.55);
-  --shadow-mini: inset -2px -3px 5px rgba(60, 80, 60, 0.14), inset 2px 2px 4px rgba(255, 255, 255, 0.6);
-  --shadow-blob: inset -6px -9px 16px rgba(60, 80, 60, 0.12), inset 5px 6px 12px rgba(255, 255, 255, 0.6);
   --ring-sw: inset 0 0 0 1px rgba(31, 34, 30, 0.08);
   --ring-on: 0 0 0 2px var(--bg), 0 0 0 3px var(--ink);
   --glow-off: 0 34px 60px -26px rgba(var(--acc-rgb), 0);
@@ -78,7 +77,7 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .hd { position: relative; }
 .hd__top { display: flex; justify-content: space-between; align-items: center; padding: var(--edge-s) var(--edge-s) 0; }
 .mark { display: flex; align-items: center; gap: var(--s-mark); font-weight: var(--w-strong); }
-.mark__blob { position: relative; width: 24px; height: 22px; flex: none; box-shadow: var(--shadow-mini); }
+.mark__blob { position: relative; width: 24px; height: 22px; flex: none; }
 .mark__eye { position: absolute; width: 3px; height: 4px; border-radius: var(--r-dot); background: var(--eye); }
 .nav { display: flex; gap: var(--s-4); font-size: var(--fs-nav); }
 .nav .soon { color: var(--muted); }
@@ -111,8 +110,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .floor__shadow { position: absolute; left: 0; bottom: -6px; width: 64px; height: 10px; border-radius: var(--r-dot); background: var(--ink); filter: blur(5px); opacity: 0.16; pointer-events: none; will-change: transform; }
 .blob { position: absolute; left: 0; bottom: 0; width: 84px; height: 76px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; will-change: transform; }
 .blob:focus-visible { outline-offset: 6px; border-radius: var(--r-dot); }
-.blob__body { position: absolute; inset: 0; overflow: hidden; box-shadow: var(--shadow-blob); }
-.blob__grain { position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: multiply; }
 .eye { position: absolute; left: 0; top: 0; width: 8px; height: 11px; border-radius: var(--r-dot); background: var(--eye); }
 .eye::after { content: ''; position: absolute; left: 1.5px; top: 1.5px; width: 3px; height: 3px; border-radius: var(--r-dot); background: var(--bg); }
 
@@ -183,3 +180,10 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
   .reel { max-width: 800px; }
 }
 
+/* ---------- the character: a doodle of a face, the way Ian draws in his margins ----------
+   a soft ink line that boils like hand animation, coloured in with a watercolour wash in the vibe that sits a little off the line, like a print */
+.ch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ch__line { fill: none; stroke: var(--line); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mark__ink .ch__line { stroke-width: 1px; }
+.ch__wash { fill: url(#wash-fill); filter: url(#wash); opacity: 0.92; stroke: rgba(var(--acc-rgb), 0.35); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.ch__cheek { fill: rgba(var(--acc-rgb), 0.6); }

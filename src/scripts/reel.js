@@ -23,6 +23,26 @@ const mat = (blobs, base, t, drift, seed) => blobs.map((b, j) => {
   return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, rgb(${b[2]}) 0%, rgba(${b[2]}, 0) ${b[3]}%)`;
 }).join(', ') + ', ' + base;
 
+// the character's outline: a soft mochi shape (a little wider at the bottom) through 14 points that breathe slowly;
+// "jit" is a small hand-drawn wobble that is re-drawn a few times a second, like a line boiling in hand animation
+const N_PTS = 14;
+const wobble = () => Array.from({ length: N_PTS }, () => [(Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.6]);
+const outline = (t, jit, live, dx = 0, dy = 0, k = 1) => {
+  const pts = [];
+  for (let i = 0; i < N_PTS; i++) {
+    const a = (i / N_PTS) * Math.PI * 2, b = live ? 1 + 0.022 * Math.sin(t / 1300 + i * 0.9) : 1;
+    const rx = 37 * (1 + 0.07 * Math.sin(a)) * b * k, ry = 33 * b * k;
+    pts.push([42 + Math.cos(a) * rx + jit[i][0] + dx, Math.min(75, 41 + Math.sin(a) * ry + jit[i][1] + dy)]);
+  }
+  // a closed Catmull-Rom curve through the points, as cubic Beziers
+  let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 0; i < N_PTS; i++) {
+    const p0 = pts[(i - 1 + N_PTS) % N_PTS], p1 = pts[i], p2 = pts[(i + 1) % N_PTS], p3 = pts[(i + 2) % N_PTS];
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(2)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(2)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(2)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return d + 'Z';
+};
+
 const init = () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const root = document.documentElement, body = document.body;
@@ -32,7 +52,9 @@ const init = () => {
   const items = $$('[data-reel] > li'), N = items.length / 2, caps = items.map((li) => li.querySelector('.card__cap'));
   const goes = $$('[data-go]'), markEl = $('[data-mark]');
   const pillEl = $('[data-pill]'), pillName = $('[data-pill-name]');
-  const floor = $('[data-floor]'), blob = $('[data-blob]'), blobBody = $('[data-blob-body]'), eyes = $$('[data-eye]');
+  const lines = $$('[data-line]'), washes = $$('[data-wash]'), cheeks = $$('[data-cheek]');
+  let jit = wobble(), jitW = wobble(), nextBoil = 0;
+  const floor = $('[data-floor]'), blob = $('[data-blob]'), eyes = $$('[data-eye]');
   const shadow = $('[data-shadow]'), glow = $('[data-glow]'), mini = $('[data-mini]'), miniEyes = $$('[data-mini-eye]');
   const mats = $$('[data-mat]'), dapples = $$('[data-dapple]'), swatches = $$('[data-sw]'), clock = $('[data-clock]');
 
@@ -141,11 +163,14 @@ const init = () => {
 
   const drawBlob = (t, fl) => {
     const drift = !calm.matches, lift = q.jy + q.hop;
-    const w = (p, a) => (50 + (drift ? Math.sin(t / 1300 + p) * a : 0)).toFixed(1);
-    const rad = `${w(0, 6)}% ${w(1.3, 6)}% ${w(2.1, 7)}% ${w(3.4, 6)}% / ${w(4.2, 6)}% ${w(5.1, 7)}% ${w(0.7, 6)}% ${w(2.8, 6)}%`;
-    const fill = mat([[30, 26, '255,255,255', 34], [34, 40, rgb(pal.c[0]), 62], [76, 66, rgb(pal.c[1]), 56], [52, 94, rgb(pal.c[2]), 52]], `rgb(${rgb(pal.base)})`, t, drift, 3);
-    blobBody.style.borderRadius = rad; blobBody.style.background = fill;
-    mini.style.borderRadius = rad; mini.style.background = fill;
+    {
+      // the doodle: the line boils about 8 times a second; the wash sits a little off the line, like a print
+      if (drift && t > nextBoil) { jit = wobble(); jitW = wobble(); nextBoil = t + 125; }
+      const line = outline(t, jit, drift), wash = outline(t, jitW, drift, -1.4, 1.2, 0.97);
+      lines.forEach((l) => l.setAttribute('d', line)); washes.forEach((w) => w.setAttribute('d', wash));
+      const cy = (42 + q.ly * 6).toFixed(2);
+      [[22 + q.lx * 7, cy], [62 + q.lx * 7, cy]].forEach(([x, y], j) => { cheeks[j].setAttribute('cx', x.toFixed(2)); cheeks[j].setAttribute('cy', y); cheeks[j + 2].setAttribute('cx', x.toFixed(2)); cheeks[j + 2].setAttribute('cy', y); });
+    }
     blob.style.transform = `translate(${(q.x - 42).toFixed(1)}px, ${lift.toFixed(1)}px) rotate(${q.rot.toFixed(2)}deg) scale(${(1 + q.sq).toFixed(3)}, ${(1 - q.sq).toFixed(3)})`;
     const eye = `scale(${q.dil.toFixed(3)}, ${q.bl.toFixed(3)})`;
     eyes[0].style.transform = `translate(${(29 + q.lx * 9).toFixed(2)}px, ${(27 + q.ly * 7).toFixed(2)}px) ${eye}`;
