@@ -1,6 +1,6 @@
 ---
 // The new site (hero D, 2026-12-03): white page, Instrument Sans for everything, Geist Mono for small labels,
-// one accent colour (the "vibe"). Tokens: src/styles/reel.css. No light, no paper, no page transitions.
+// one accent colour (sage). Tokens: src/styles/reel.css. No light, no paper, no page transitions.
 import '@fontsource-variable/instrument-sans/wght.css';
 import '../styles/reel.css';
 
@@ -29,10 +29,6 @@ const {
   <meta property="og:image" content={new URL('/og.jpg', Astro.site)}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- the saved vibe is applied before first paint, so the colour never flashes from the default -->
-  <script is:inline>
-    try { var v = localStorage.getItem('vibe'); if (v) document.documentElement.dataset.vibe = v; } catch (e) {}
-  </script>
   <!-- Vercel Web Analytics -->
   <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script is:inline defer src="/_vercel/insights/script.js"></script>

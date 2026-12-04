@@ -1,22 +1,13 @@
-// Homepage motion (hero D). One requestAnimationFrame loop drives the reel, the index marker, the cursor,
-// and the vibe; everything is written straight to element styles, nothing re-renders.
+// Homepage motion (hero D). One requestAnimationFrame loop drives the reel, the index marker and the cursor;
+// everything is written straight to element styles, nothing re-renders.
 // Values follow Ian's prototype (HeroQuiet.dc.html), designed at 1440 x 900.
 
 import { startWarp } from './warp.js';
 import { startCursor } from './cursor.js';
 
-// the vibe: the site's one accent. Stops and base are rgb; the swatches in reel.css use the same values.
-const VIBES = [
-  { name: 'Sage', acc: [127, 163, 107], c: [[190, 218, 176], [236, 228, 170], [160, 200, 180]], base: [228, 237, 220] },
-  { name: 'Blush', acc: [209, 139, 126], c: [[242, 196, 186], [226, 206, 238], [246, 220, 196]], base: [244, 232, 228] },
-  { name: 'Sky', acc: [110, 156, 203], c: [[188, 212, 236], [222, 230, 200], [200, 222, 214]], base: [230, 238, 242] },
-  { name: 'Butter', acc: [194, 160, 74], c: [[244, 226, 168], [236, 206, 176], [214, 226, 184]], base: [244, 240, 222] },
-];
 // Crate's material until it has a mockup: three soft blobs drifting over a pale base
 const CRATE = { base: 'rgb(240, 241, 236)', blobs: [[66, 40, '201,220,236', 48], [24, 72, '233,229,201', 46], [40, 18, '214,228,210', 40]] };
 
-const lerp3 = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
-const rgb = (a) => a.map(Math.round).join(', ');
 const spring = (s, key, target, k, damp) => { s['v' + key] += (target - s[key]) * k; s['v' + key] *= damp; s[key] += s['v' + key]; };
 const mat = (blobs, base, t, drift, seed) => blobs.map((b, j) => {
   const ph = seed * 1.7 + j * 2.1, k = drift ? 1 : 0;
@@ -33,19 +24,7 @@ const init = () => {
 
   const items = $$('[data-reel] > li'), N = items.length / 2, caps = items.map((li) => li.querySelector('.card__cap'));
   const goes = $$('[data-go]'), markEl = $('[data-mark]');
-  const mats = $$('[data-mat]'), dapples = $$('[data-dapple]'), swatches = $$('[data-sw]'), clock = $('[data-clock]');
-
-  // ---- vibe ----
-  let vibe = Math.max(0, VIBES.findIndex((v) => v.name.toLowerCase() === root.dataset.vibe));
-  const pal = { acc: VIBES[vibe].acc.slice(), c: VIBES[vibe].c.map((x) => x.slice()), base: VIBES[vibe].base.slice() };
-  const paint = () => {
-    root.style.setProperty('--acc', `rgb(${rgb(pal.acc)})`);
-    root.style.setProperty('--acc-rgb', rgb(pal.acc));
-    pal.c.forEach((c, j) => root.style.setProperty('--v' + j, rgb(c)));
-    root.style.setProperty('--vbase', rgb(pal.base));
-  };
-  const showVibe = () => swatches.forEach((s, i) => s.setAttribute('aria-pressed', String(i === vibe)));
-  showVibe(); paint();
+  const mats = $$('[data-mat]'), dapples = $$('[data-dapple]'), clock = $('[data-clock]');
 
   // ---- state ----
   let target = 0, cur = 0, vel = 0, step = 470, snapT = 0;
@@ -61,10 +40,18 @@ const init = () => {
     if (!wide.matches) { items.forEach((li) => { li.style.transform = ''; li.style.opacity = ''; li.style.visibility = ''; caps.forEach((c) => { c.style.opacity = ''; }); }); return; }
     const frac = cur / step;
     cardH = items[0].offsetHeight || 424;
-    step = cardH + 64;                             // 64px between cards (Caitlyn Li's list has 72)
+    step = cardH + ({ a: 16, b: 160 }[root.dataset.home] ?? 64);   // 64px between cards (Caitlyn Li's list has 72); a stacks them tight
     target = Math.round(target / (step || 1)) * step; cur = frac * step;
     reelRect = $('[data-reel]').getBoundingClientRect();
   };
+  // the homepage options to compare (dev bar, ?home=a|b): a, one tight column (segerman.dev); b, the index beside the
+  // sidebar and one project at a time (caitynli.com)
+  const homes = $$('[data-dev-home]');
+  const setHome = (k) => {
+    root.dataset.home = k; homes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.devHome === k)));
+    requestAnimationFrame(measure);
+  };
+  setHome(new URLSearchParams(location.search).get('home') || 'a');   // Column is the default (2026-12-04)
   measure();
   addEventListener('resize', measure);
   wide.addEventListener('change', measure);
@@ -82,12 +69,7 @@ const init = () => {
     a.addEventListener('focus', () => { if (wide.matches) goTo(p); }, on);
   });
   goes.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go)), on));
-  swatches.forEach((s) => s.addEventListener('click', () => {
-    const i = Number(s.dataset.sw); if (i === vibe) return;
-    vibe = i; showVibe();
-    root.dataset.vibe = VIBES[i].name.toLowerCase();
-    try { localStorage.setItem('vibe', root.dataset.vibe); } catch (e) {}
-  }, on));
+  homes.forEach((b) => b.addEventListener('click', () => { setHome(b.dataset.devHome); history.replaceState(null, '', b.dataset.devHome === 'a' ? location.pathname : '?home=' + b.dataset.devHome); }, on));
 
   // ---- clock ----
   const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ', SF'; };
@@ -99,11 +81,14 @@ const init = () => {
     items.forEach((li, i) => {
       let y = ((i * step - cur) % total + total) % total;
       if (y > total - step * 2) y -= total;
-      const dist = Math.abs(y) / far;
-      li.style.transform = `translateY(${(y - cardH / 2).toFixed(1)}px) scale(${(1 - Math.min(0.08, dist * 0.1)).toFixed(4)})`;
-      li.style.opacity = (1 - Math.min(0.55, dist * 0.6)).toFixed(3);
-      caps[i].style.opacity = Math.max(0, 1 - Math.abs(y) / (step * 0.6)).toFixed(3);   // only the centred card is captioned
-      li.style.visibility = Math.abs(y) > step * 2.6 ? 'hidden' : '';
+      const dist = Math.abs(y) / far, d = y / step, home = root.dataset.home;
+      let ty = y - cardH / 2, sc = 1 - Math.min(0.08, dist * 0.1), op = 1 - Math.min(0.55, dist * 0.6), cap = Math.max(0, 1 - Math.abs(y) / (step * 0.6));
+      if (home === 'a') { sc = 1; op = 1; }                                                   // a: every card the same, stacked tight
+      if (home === 'b') { ty = y; sc = 1; op = Math.max(0, 1 - Math.abs(d) * 1.6); }          // b: hung from the paragraph's line, one at a time
+      li.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      li.style.opacity = op.toFixed(3);
+      caps[i].style.opacity = cap.toFixed(3);   // only the centred card is captioned
+      li.style.visibility = Math.abs(y) > step * 2.6 || op <= 0.005 ? 'hidden' : '';
     });
     const a = active();
     goes.forEach((b, i) => b.setAttribute('aria-current', String(i === a)));
@@ -129,11 +114,6 @@ const init = () => {
   const frame = (t) => {
     const prev = cur;
     cur += (target - cur) * (calm.matches ? 0.3 : 0.085);
-    const V = VIBES[vibe];
-    if (Math.abs(pal.base[0] - V.base[0]) + Math.abs(pal.acc[0] - V.acc[0]) + Math.abs(pal.c[1][2] - V.c[1][2]) > 0.05) {
-      pal.acc = lerp3(pal.acc, V.acc, 0.06); pal.base = lerp3(pal.base, V.base, 0.06);
-      pal.c = pal.c.map((c, j) => lerp3(c, V.c[j], 0.06)); paint();
-    }
     vel = cur - prev;
     if (wide.matches) { drawReel(t); warp?.draw(vel, step); }
     else mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, !calm.matches, 2); });

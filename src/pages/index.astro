@@ -1,5 +1,5 @@
 ---
-// Homepage, hero D (Ian's prototype HeroQuiet, 2026-12-03): a sidebar, a looping reel
+// Homepage, hero D (Ian's prototype HeroQuiet, 2026-12-03): a sidebar (name, tabs, text; 2026-12-04), a looping reel
 // of case studies driven by the wheel, and an index of the projects on the right. Phones: one plain column.
 // Styles: src/styles/reel.css. Motion: src/scripts/reel.js (one requestAnimationFrame loop).
 import { Image } from 'astro:assets';
@@ -7,7 +7,6 @@ import Fresh from '../layouts/Fresh.astro';
 import { links } from '../data/site';
 import { reel } from '../data/reel';
 
-const vibes = ['Sage', 'Blush', 'Sky', 'Butter'];
 const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({ ...p, copy: true }))];
 ---
 <Fresh>
@@ -17,6 +16,7 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
   </svg>
 
   <div class="hd">
+    <div class="rail">
     <header class="hd__top">
       <a class="mark" href="/" aria-label="Ian Kim, home">
         Ian Kim
@@ -40,15 +40,14 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
       </div>
       <dl class="facts">
         <dt class="mono">Local</dt><dd data-clock>&nbsp;</dd>
-        <dt class="mono">Vibe</dt>
-        <dd class="vibes">{vibes.map((v, i) => <button class={`sw sw--${v.toLowerCase()}`} type="button" data-sw={i} aria-label={`${v} vibe`} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}</dd>
       </dl>
     </aside>
+    </div>
 
     <h2 class="sr">Work</h2>
     <ul class="reel" data-reel>
       {list.map((p, i) => (
-        <li data-i={i} data-p={i % reel.length} data-copy={p.copy ? '' : undefined} aria-hidden={p.copy ? 'true' : undefined}>
+        <li data-i={i} data-p={i % reel.length} style={p.glow ? `--glow-deep: ${p.glow[0]}; --glow-soft: ${p.glow[1]}` : undefined} data-copy={p.copy ? '' : undefined} aria-hidden={p.copy ? 'true' : undefined}>
           <a class="card" href={p.href} data-name={p.name} tabindex={p.copy ? -1 : undefined} {...(p.external ? { target: '_blank', rel: 'noopener' } : {})}>
             <div class="card__media">
               {p.cover && <Image class={`card__art card__art--${p.slug}`} src={p.cover} alt={p.alt} widths={[800, 1200, 1600, 2400]} quality={90} sizes="(min-width: 1100px) min(88.9vh, 100vw - 640px, 1200px), 100vw" loading={i === 0 ? 'eager' : 'lazy'} />}
@@ -66,10 +65,18 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
     </ul>
 
     <nav class="index" aria-label="Projects">
-      {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
+      {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}><span class="index__name">{p.name}</span><span class="index__desc">{p.desc}</span></button>)}
       <span class="index__mark" data-mark aria-hidden="true"></span>
     </nav>
     <canvas class="warp" data-warp aria-hidden="true"></canvas>
+    {import.meta.env.DEV && (
+      <div class="dev-switch" role="group" aria-label="Homepage (dev only)">
+        <span class="mono">Home</span>
+        <button type="button" data-dev-home="now">Now</button>
+        <button type="button" data-dev-home="a">A · Column</button>
+        <button type="button" data-dev-home="b">B · Index beside</button>
+      </div>
+    )}
     <!-- the cursor (src/scripts/cursor.js), desktop with a mouse only -->
     <div class="cur" data-cur aria-hidden="true"><span class="cur__shape"><span class="cur__label">View<span class="cur__name" data-cur-name></span></span></span></div>
   </div>

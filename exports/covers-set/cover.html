@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The homepage covers as one set (2026-12-04). The UI stays exactly where Ian placed it: each screen is cut from his
+     original mockup (Desktop/moobercover.png, buzzitmockup.png, 5760 x 4096) at its measured edges. Only the ground changes,
+     to the light pastel vibes from the old picker (Moober Sky, Buzzit Sage, Crate Blush); the old lines and dashes go. Render: node render.mjs "<abs path>/cover.html?p=moober" out.png  (DPR=4 for 4800px) -->
+<style>
+  html, body { margin: 0; width: 1200px; height: 853px; overflow: hidden; }
+  body { position: relative; }
+  /* the pastel vibes from the old picker (Sky, Sage, Blush), light at the top, settling into a deep tone of the same hue
+     low on the left (and bottom right on Buzzit, where the ground shows) so the pastels have weight */
+  [data-p='moober'] { background:
+    radial-gradient(55% 70% at 88% 8%, rgb(188, 212, 236) 0%, rgba(188, 212, 236, 0) 100%),
+    radial-gradient(45% 60% at 34% -10%, rgb(222, 230, 200) 0%, rgba(222, 230, 200, 0) 100%),
+    radial-gradient(60% 85% at -12% 112%, rgb(40, 58, 102) 0%, rgba(40, 58, 102, 0.55) 40%, rgba(40, 58, 102, 0) 100%),
+    linear-gradient(180deg, rgb(226, 234, 240) 0%, rgb(150, 172, 200) 100%); }
+  [data-p='buzzit'] { background:
+    radial-gradient(55% 70% at 90% 6%, rgb(190, 218, 176) 0%, rgba(190, 218, 176, 0) 100%),
+    radial-gradient(45% 60% at 40% -10%, rgb(236, 228, 170) 0%, rgba(236, 228, 170, 0) 100%),
+    radial-gradient(60% 85% at -12% 112%, rgb(36, 74, 62) 0%, rgba(36, 74, 62, 0.55) 40%, rgba(36, 74, 62, 0) 100%),
+    radial-gradient(50% 70% at 112% 112%, rgb(52, 92, 76) 0%, rgba(52, 92, 76, 0.4) 40%, rgba(52, 92, 76, 0) 100%),
+    linear-gradient(180deg, rgb(226, 236, 216) 0%, rgb(148, 182, 156) 100%); }
+  [data-p='crate'] { background:
+    radial-gradient(55% 70% at 88% 6%, rgb(226, 206, 238) 0%, rgba(226, 206, 238, 0) 100%),
+    radial-gradient(45% 60% at 40% -10%, rgb(242, 196, 186) 0%, rgba(242, 196, 186, 0) 100%),
+    radial-gradient(60% 85% at -12% 112%, rgb(92, 52, 78) 0%, rgba(92, 52, 78, 0.55) 40%, rgba(92, 52, 78, 0) 100%),
+    linear-gradient(180deg, rgb(244, 230, 226) 0%, rgb(196, 160, 170) 100%); }
+  .ui { position: absolute; inset: 0; width: 1200px; height: 853px; z-index: 2; }
+  .ui img { position: absolute; inset: 0; width: 1200px; height: 853px; }
+  .lift { position: absolute; z-index: 1; box-shadow: 0 24px 60px -24px rgba(60, 60, 60, 0.22); background: #fff; }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; mix-blend-mode: overlay; pointer-events: none; z-index: 0; }
+</style></head><body>
+<div id="stage"></div>
+<svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept="0.9"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<script>
+  const p = new URLSearchParams(location.search).get('p') || 'moober';
+  document.body.dataset.p = p;
+  const W = 1200, H = 853;
+  // each screen's measured box (1200 x 853 space): left, top, right, bottom, and its corner radii (tl tr br bl)
+  const set = {
+    moober: { src: '/Users/iankim/Desktop/moobercover.png', boxes: [[82.5, 156.67, W, H, '16px 0 0 0']] },
+    crate: { src: '/Users/iankim/Desktop/portfolio-handoff/src/assets/reel/crate.jpg', boxes: [[96, 150, W, H, '16px 0 0 0']] },
+    buzzit: { src: '/Users/iankim/Desktop/buzzitmockup.png', boxes: [[172.5, 158.33, 544.17, H, '18px 18px 0 0'], [656.04, 0, 1027.29, 687.71, '0 0 18px 18px']] },
+  }[p];
+  document.getElementById('stage').innerHTML = set.boxes.map(([l, t, r, b, rad]) =>
+    `<div class="lift" style="left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;border-radius:${rad}"></div>
+     <div class="ui" style="clip-path: inset(${t}px ${W - r}px ${H - b}px ${l}px round ${rad})"><img src="file://${set.src}"></div>`).join('');
+</script>
+</body></html>
