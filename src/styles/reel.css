@@ -152,7 +152,12 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
   .floor { margin-top: auto; height: 0; overflow: visible; }
 
   /* the card: 600 wide at 1440 x 900, growing with the window's height, never wider than the space between sidebar and index */
-  .reel { --cw: min(66.667svh, 100vw - 520px, 920px); position: absolute; top: 0; bottom: 0; left: calc((300px + 100vw - 180px) / 2 - var(--cw) / 2); width: var(--cw); margin: 0; padding: 0; display: block; }
+  /* the card: about 800 wide at 1440 x 900 (Caitlyn Li's work is 806), centred between the sidebar and the index,
+     growing with the window's height. */
+  .reel { --cw: min(88.9svh, 100vw - 640px, 1200px); --mid: calc((300px + 100vw - 140px) / 2); position: absolute; top: 0; bottom: 0; left: calc(var(--mid) - var(--cw) / 2); width: var(--cw); margin: 0; padding: 0; display: block; }
+  /* the cards fade out toward the top and bottom edges, so a neighbour never runs into the nav */
+  .reel { -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  .reel .card__cap { will-change: opacity; }
   .reel > li { position: absolute; left: 0; top: 50%; width: 100%; will-change: transform, opacity; }
   .reel > li[data-copy] { display: block; }
 
@@ -177,3 +182,4 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
   .hd__top { padding-top: var(--edge); }
   .reel { max-width: 800px; }
 }
+

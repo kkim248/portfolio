@@ -29,7 +29,7 @@ const init = () => {
   const wide = matchMedia('(min-width: 1100px) and (min-height: 640px)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const items = $$('[data-reel] > li'), N = items.length / 2;
+  const items = $$('[data-reel] > li'), N = items.length / 2, caps = items.map((li) => li.querySelector('.card__cap'));
   const goes = $$('[data-go]'), markEl = $('[data-mark]');
   const pillEl = $('[data-pill]'), pillName = $('[data-pill-name]');
   const floor = $('[data-floor]'), blob = $('[data-blob]'), blobBody = $('[data-blob-body]'), eyes = $$('[data-eye]');
@@ -63,10 +63,10 @@ const init = () => {
   let cardH = 424, reelRect = null;
   const measure = () => {
     body.classList.toggle('is-reel', wide.matches);
-    if (!wide.matches) { items.forEach((li) => { li.style.transform = ''; li.style.opacity = ''; li.style.visibility = ''; }); return; }
+    if (!wide.matches) { items.forEach((li) => { li.style.transform = ''; li.style.opacity = ''; li.style.visibility = ''; caps.forEach((c) => { c.style.opacity = ''; }); }); return; }
     const frac = cur / step;
     cardH = items[0].offsetHeight || 424;
-    step = cardH * (470 / 424);                    // the prototype's gap between cards, kept in proportion
+    step = cardH + 64;                             // 64px between cards (Caitlyn Li's list has 72)
     target = Math.round(target / (step || 1)) * step; cur = frac * step;
     reelRect = $('[data-reel]').getBoundingClientRect();
   };
@@ -167,6 +167,7 @@ const init = () => {
       const dist = Math.abs(y) / far;
       li.style.transform = `translateY(${(y - cardH / 2).toFixed(1)}px) scale(${(1 - Math.min(0.08, dist * 0.1)).toFixed(4)})`;
       li.style.opacity = (1 - Math.min(0.55, dist * 0.6)).toFixed(3);
+      caps[i].style.opacity = Math.max(0, 1 - Math.abs(y) / (step * 0.6)).toFixed(3);   // only the centred card is captioned
       li.style.visibility = Math.abs(y) > step * 2.6 ? 'hidden' : '';
     });
     const a = active();
