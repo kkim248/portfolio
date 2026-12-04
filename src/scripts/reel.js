@@ -2,6 +2,8 @@
 // the blob and the vibe; everything is written straight to element styles, nothing re-renders.
 // Values follow Ian's prototype (HeroQuiet.dc.html), designed at 1440 x 900.
 
+import { startLight, light } from './light.js';
+
 // the vibe: the site's one accent. Stops and base are rgb; the swatches in reel.css use the same values.
 const VIBES = [
   { name: 'Sage', acc: [127, 163, 107], c: [[190, 218, 176], [236, 228, 170], [160, 200, 180]], base: [228, 237, 220] },
@@ -66,6 +68,7 @@ const init = () => {
     root.style.setProperty('--acc-rgb', rgb(pal.acc));
     pal.c.forEach((c, j) => root.style.setProperty('--v' + j, rgb(c)));
     root.style.setProperty('--vbase', rgb(pal.base));
+    light.tint = pal.c[0].map((v) => v / 255);   // the leaf shadows lean a little toward the vibe
   };
   const showVibe = () => swatches.forEach((s, i) => s.setAttribute('aria-pressed', String(i === vibe)));
   showVibe(); paint();
@@ -108,8 +111,9 @@ const init = () => {
   document.addEventListener('mouseleave', () => { mouse = null; }, on);
   items.forEach((li) => {
     const p = Number(li.dataset.p), a = li.querySelector('a');
-    a.addEventListener('mouseenter', () => { hovCard = p; pillName.textContent = 'View ' + a.dataset.name; }, on);
-    a.addEventListener('mouseleave', () => { if (hovCard === p) hovCard = -1; }, on);
+    // the hovered cover steps out of the shade, as on the old site
+    a.addEventListener('mouseenter', () => { hovCard = p; pillName.textContent = 'View ' + a.dataset.name; light.hover = a.querySelector('.card__media'); }, on);
+    a.addEventListener('mouseleave', () => { if (hovCard === p) { hovCard = -1; light.hover = null; } }, on);
     a.addEventListener('focus', () => { if (wide.matches) goTo(p); }, on);
   });
   goes.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go)), on));
@@ -212,6 +216,8 @@ const init = () => {
     mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, drift, 2); });
     dapples.forEach((s) => { s.style.transform = drift ? `translate(${(Math.sin((t + 1800) / 4300) * 26).toFixed(1)}px, ${(Math.cos((t + 1800) / 5100) * 18).toFixed(1)}px) rotate(-8deg)` : 'rotate(-8deg)'; });
   };
+
+  startLight();
 
   // ---- one loop ----
   let raf = 0;

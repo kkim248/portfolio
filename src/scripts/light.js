@@ -8,7 +8,7 @@ const PALETTE = { sun: [0.995, 0.975, 0.935], shade: [0.79, 0.805, 0.75], warm: 
    shade: leaf shadows and the colour wash, multiplied onto the page
    glint: points of sun shimmering through the leaves and a soft bloom, screened onto the page
    Both share one leaf field, so glints always sit in the gaps between the shadows. */
-export const light = { hover: null, morph: null };
+export const light = { hover: null, morph: null, tint: null };   // tint: rgb 0..1 that the shade leans toward a little (the new site's vibe)
 // the cover's flight between pages (set by transition.js): where it started and the element it lands on.
 // Its box is eased the same way as ::view-transition-group(cover), so the light follows it the whole way.
 const MORPH_MS = 900;
@@ -202,7 +202,7 @@ export function startLight() {
   const LEVELS = { home: [1, 0], quiet: [0, 0], soft: [0, 0] };
   let first = null, foot = null, level = LEVELS.home;
   let pics = [];
-  const PICS = '.wcard__cover, .cs-cover, .ab__photo, .gallery figure > img, .gallery .clip, .shot, .plate, .compare__frame, .phones img';
+  const PICS = '.card__media, .wcard__cover, .cs-cover, .ab__photo, .gallery figure > img, .gallery .clip, .shot, .plate, .compare__frame, .phones img';
   const find = () => { first = document.querySelector('.first'); foot = document.querySelector('.foot'); level = LEVELS[document.querySelector('[data-light]')?.dataset.light] || LEVELS.home; light.hover = null; pics = [...document.querySelectorAll(PICS)]; };
   find(); document.addEventListener('astro:page-load', find); document.addEventListener('astro:after-swap', find);
   let px = 0, py = 0, tx = 0, ty = 0, fade = 1, clearAmt = 0, rect = [0, 0, 0, 0];
@@ -244,6 +244,7 @@ export function startLight() {
       gl.uniform4f(U('uClear'), rect[0], rect[1], rect[2], rect[3]);
       gl.uniform1f(U('uClearAmt'), clearAmt);
       gl.uniform4fv(U('uImgs'), boxes); gl.uniform1i(U('uImgN'), n);
+      if (light.tint) gl.uniform3fv(U('uShade'), PALETTE.shade.map((v, i) => v + (light.tint[i] - v) * 0.2));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }
