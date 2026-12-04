@@ -66,18 +66,10 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
     </ul>
 
     <nav class="index" aria-label="Projects">
-      {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}><span class="index__name">{p.name}</span><span class="index__more"><span><span class="index__desc">{p.desc}</span><span class="mono">{p.tag}</span></span></span></button>)}
+      {reel.map((p, i) => <button type="button" data-go={i} aria-current={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
       <span class="index__mark" data-mark aria-hidden="true"></span>
     </nav>
     <div class="pill" data-pill aria-hidden="true"><span data-pill-name>View</span></div>
-    {import.meta.env.DEV && (
-      <div class="dev-switch" role="group" aria-label="Layout (dev only)">
-        <span class="mono">Layout</span>
-        <button type="button" data-dev-lay="now">Now</button>
-        <button type="button" data-dev-lay="a">A · Aligned</button>
-        <button type="button" data-dev-lay="b">B · Aligned + details</button>
-      </div>
-    )}
   </div>
 </Fresh>
 
