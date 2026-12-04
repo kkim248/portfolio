@@ -1,5 +1,5 @@
 ---
-// Homepage, hero D (Ian's prototype HeroQuiet, 2026-12-03): a sidebar with the blob on its floor, a looping reel
+// Homepage, hero D (Ian's prototype HeroQuiet, 2026-12-03): a sidebar, a looping reel
 // of case studies driven by the wheel, and an index of the projects on the right. Phones: one plain column.
 // Styles: src/styles/reel.css. Motion: src/scripts/reel.js (one requestAnimationFrame loop).
 import { Image } from 'astro:assets';
@@ -14,16 +14,12 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
   <svg aria-hidden="true" width="0" height="0" style="position: absolute">
     <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
     <filter id="dapple" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0065 0.011" numOctaves="2" seed="12" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.22  0 0 0 0 0.27  0 0 0 0 0.2  4.2 0 0 0 -2.15"/><feGaussianBlur stdDeviation="7"/></filter>
-    <filter id="wash" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <radialGradient id="wash-fill" cx="36%" cy="34%" r="78%"><stop offset="0" style="stop-color: rgb(var(--v1))"/><stop offset="0.55" style="stop-color: rgb(var(--v0))"/><stop offset="1" style="stop-color: rgb(var(--v2))"/></radialGradient>
   </svg>
 
   <div class="hd">
-    <div class="glow" data-glow aria-hidden="true"></div>
-
     <header class="hd__top">
       <a class="mark" href="/" aria-label="Ian Kim, home">
-        <span class="mark__blob" data-mini aria-hidden="true"><svg class="ch mark__ink" viewBox="0 0 84 76" aria-hidden="true"><path class="ch__wash" data-wash/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><path class="ch__line" data-line/></svg><span class="mark__eye" data-mini-eye></span><span class="mark__eye" data-mini-eye></span></span>Ian Kim
+        Ian Kim
       </a>
       <nav class="nav" aria-label="Main">
         <a href="/" aria-current="page">Work</a>
@@ -47,13 +43,6 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
         <dt class="mono">Vibe</dt>
         <dd class="vibes">{vibes.map((v, i) => <button class={`sw sw--${v.toLowerCase()}`} type="button" data-sw={i} aria-label={`${v} vibe`} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}</dd>
       </dl>
-      <div class="floor" data-floor>
-        <div class="floor__shadow" data-shadow></div>
-        <button class="blob" type="button" aria-label="Say hi" data-blob>
-          <svg class="ch blob__ink" viewBox="0 0 84 76" aria-hidden="true"><path class="ch__wash" data-wash/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><ellipse class="ch__cheek" data-cheek rx="4.5" ry="2.2"/><path class="ch__line" data-line/></svg>
-          <span class="eye" data-eye></span><span class="eye" data-eye></span>
-        </button>
-      </div>
     </aside>
 
     <h2 class="sr">Work</h2>

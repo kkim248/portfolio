@@ -9,8 +9,6 @@
   --muted: #6B7567;
   --dim: #8A9386;
   --hover: #5F6B5B;
-  --eye: #2F332E;
-  --line: rgba(31, 34, 30, 0.7);         /* the character's ink line: softer than the type */
   --pill: rgba(255, 255, 255, 0.92);
   --shade: 30, 40, 30;                  /* rgb of every drop shadow */
 
@@ -77,8 +75,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .hd { position: relative; }
 .hd__top { display: flex; justify-content: space-between; align-items: center; padding: var(--edge-s) var(--edge-s) 0; }
 .mark { display: flex; align-items: center; gap: var(--s-mark); font-weight: var(--w-strong); }
-.mark__blob { position: relative; width: 24px; height: 22px; flex: none; }
-.mark__eye { position: absolute; width: 3px; height: 4px; border-radius: var(--r-dot); background: var(--eye); }
 .nav { display: flex; gap: var(--s-4); font-size: var(--fs-nav); }
 .nav .soon { color: var(--muted); }
 
@@ -101,16 +97,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .sw--butter { background: radial-gradient(circle at 30% 30%, rgb(236, 206, 176) 0%, rgb(244, 226, 168) 55%, rgb(214, 226, 184) 100%); }
 
 /* swatch fills above: the four vibes' stops (the same values as VIBES in src/scripts/reel.js) */
-
-/* ---------- the blob and its floor ---------- */
-.floor { position: relative; width: 100%; max-width: var(--side); height: 128px; margin-top: var(--s-5); }
-.glow { position: absolute; left: 0; top: 0; width: 1040px; height: 600px; margin: -300px 0 0 -520px; pointer-events: none; will-change: transform;
-  background: radial-gradient(ellipse 520px 300px at 50% 50%, rgba(var(--v0), 0.6) 0%, rgba(var(--v1), 0.22) 50%, rgba(255, 255, 255, 0) 100%); }
-.floor__shadow { position: absolute; left: 0; bottom: -6px; width: 64px; height: 10px; border-radius: var(--r-dot); background: var(--ink); filter: blur(5px); opacity: 0.16; pointer-events: none; will-change: transform; }
-.blob { position: absolute; left: 0; bottom: 0; width: 84px; height: 76px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; will-change: transform; }
-.blob:focus-visible { outline-offset: 6px; border-radius: var(--r-dot); }
-.eye { position: absolute; left: 0; top: 0; width: 8px; height: 11px; border-radius: var(--r-dot); background: var(--eye); }
-.eye::after { content: ''; position: absolute; left: 1.5px; top: 1.5px; width: 3px; height: 3px; border-radius: var(--r-dot); background: var(--bg); }
 
 /* ---------- the reel ---------- */
 .reel { list-style: none; margin: var(--s-5) 0 0; padding: 0 var(--edge-s) var(--s-5); display: grid; row-gap: var(--s-5); }
@@ -145,7 +131,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
   .nav { position: absolute; right: var(--edge); top: 40px; }
   .side { position: absolute; left: var(--edge); top: 112px; bottom: var(--edge); width: var(--side); padding: 0; display: flex; flex-direction: column; z-index: 2; }
   .side__text { margin-top: 0; }
-  .floor { margin-top: auto; height: 0; overflow: visible; }
 
   /* the card: 600 wide at 1440 x 900, growing with the window's height, never wider than the space between sidebar and index */
   /* the card: about 800 wide at 1440 x 900 (Caitlyn Li's work is 806), centred between the sidebar and the index,
@@ -171,7 +156,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 /* phones and small windows: a normal page; the copies of the list are only for the endless reel */
 @media not ((min-width: 1100px) and (min-height: 640px)) {
   .reel > li[data-copy] { display: none; }
-  .floor { overflow: visible; }
 }
 
 @media (min-width: 640px) and (not ((min-width: 1100px) and (min-height: 640px))) {
@@ -179,19 +163,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
   .hd__top { padding-top: var(--edge); }
   .reel { max-width: 800px; }
 }
-
-/* ---------- the character: a doodle of a face, the way Ian draws in his margins ----------
-   a soft ink line that boils like hand animation, coloured in with a watercolour wash in the vibe that sits a little off the line, like a print */
-.ch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ch__line { fill: none; stroke: var(--line); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.mark__ink .ch__line { stroke-width: 1px; }
-.ch__wash { fill: url(#wash-fill); filter: url(#wash); opacity: 0.92; stroke: rgba(var(--acc-rgb), 0.35); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
-.ch__cheek { fill: rgba(var(--acc-rgb), 0.6); }
-
-/* ---------- the leaf light (the old site's, src/scripts/light.js) ----------
-   one fixed WebGL layer of leaf shadows over the whole page, multiplied, fading in over a couple of seconds */
-.light-gl { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 30; pointer-events: none; mix-blend-mode: multiply; opacity: 0; transition: opacity 2400ms cubic-bezier(0.3, 0, 0.2, 1); }
-.light-gl.is-on { opacity: 1; }
 
 /* ---------- layout versions to compare (dev bar, ?lay=a|b) ----------
    a, aligned: the card and the index hang from the same line as the paragraph (112px), instead of floating mid-screen
