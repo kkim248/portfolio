@@ -42,11 +42,13 @@ void main() {
 
 const GRID = 24;   // quads per side; enough for a smooth curve at 1200px wide
 
-// the largest file in an <img>'s srcset (the reel's covers are at most about 1600 device px wide)
-const bestSrc = (img) => {
-  const set = (img.getAttribute('srcset') || '').split(',').map((s) => s.trim().split(/\s+/)).filter((s) => s[0]);
+// the smallest file in an <img>'s srcset that is at least `need` px wide (the largest if none is), so a cover is
+// drawn at about one texture pixel per screen pixel, which keeps it as sharp as the plain <img> (no mipmap blur)
+const bestSrc = (img, need = Infinity) => {
+  const set = (img.getAttribute('srcset') || '').split(',').map((s) => s.trim().split(/\s+/)).filter((s) => s[0])
+    .map(([u, w]) => [u, parseFloat(w)]).sort((a, b) => a[1] - b[1]);
   if (!set.length) return img.currentSrc || img.src;
-  return set.sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))[0][0];
+  return (set.find(([, w]) => w >= need) || set[set.length - 1])[0];
 };
 const load = (src) => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
@@ -74,7 +76,6 @@ const crateCover = async (media, mat) => {
 export const startWarp = (canvas, items, { mat }) => {
   const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: true }) || canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true });
   if (!gl) return null;
-  const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram();
@@ -97,8 +98,7 @@ export const startWarp = (canvas, items, { mat }) => {
   const texture = (src) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    if (isGL2) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
-    else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
@@ -109,7 +109,8 @@ export const startWarp = (canvas, items, { mat }) => {
   const cards = items.map((li) => {
     const media = li.querySelector('.card__media'), art = media.querySelector('img.card__art');
     const card = { li, a: li.querySelector('a'), media, tex: null, crop: [1, 1, 0, 0], zoom: 1 };
-    const key = art ? bestSrc(art) : 'crate';
+    const need = Math.max(800, media.offsetWidth || 800) * Math.min(2, devicePixelRatio || 1);
+    const key = art ? bestSrc(art, need) : 'crate';
     if (!byKey.has(key)) byKey.set(key, (art ? load(key) : crateCover(media, mat)).then((src) => ({ src, tex: texture(src) })));
     byKey.get(key).then(({ src, tex }) => {
       card.tex = tex;
