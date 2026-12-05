@@ -1,33 +1,21 @@
 <!doctype html><html><head><meta charset="utf-8">
 <!-- The homepage covers as one set (2026-12-04). The UI stays exactly where Ian placed it: each screen is cut from his
-     original mockup (Desktop/moobercover.png, buzzitmockup.png, 5760 x 4096) at its measured edges. Only the ground changes,
-     to the light pastel vibes from the old picker (Moober Sky, Buzzit Sage, Crate Blush); the old lines and dashes go. Render: node render.mjs "<abs path>/cover.html?p=moober" out.png  (DPR=4 for 4800px) -->
+     original mockup (Desktop/moobercover.png, buzzitmockup.png, 5760 x 4096) at its measured edges. Only the ground changes:
+     an out-of-focus photograph in muted tones (after Ian's blurred-photo reference), with film grain. Render: node render.mjs "<abs path>/cover.html?p=moober" out.png  (DPR=4 for 4800px) -->
 <style>
   html, body { margin: 0; width: 1200px; height: 853px; overflow: hidden; }
   body { position: relative; }
-  /* the pastel vibes from the old picker (Sky, Sage, Blush), light at the top, settling into a deep tone of the same hue
-     low on the left (and bottom right on Buzzit, where the ground shows) so the pastels have weight */
-  [data-p='moober'] { background:
-    radial-gradient(55% 70% at 88% 8%, rgb(188, 212, 236) 0%, rgba(188, 212, 236, 0) 100%),
-    radial-gradient(45% 60% at 34% -10%, rgb(222, 230, 200) 0%, rgba(222, 230, 200, 0) 100%),
-    radial-gradient(60% 85% at -12% 112%, rgb(40, 58, 102) 0%, rgba(40, 58, 102, 0.55) 40%, rgba(40, 58, 102, 0) 100%),
-    linear-gradient(180deg, rgb(226, 234, 240) 0%, rgb(150, 172, 200) 100%); }
-  [data-p='buzzit'] { background:
-    radial-gradient(55% 70% at 90% 6%, rgb(190, 218, 176) 0%, rgba(190, 218, 176, 0) 100%),
-    radial-gradient(45% 60% at 40% -10%, rgb(236, 228, 170) 0%, rgba(236, 228, 170, 0) 100%),
-    radial-gradient(60% 85% at -12% 112%, rgb(36, 74, 62) 0%, rgba(36, 74, 62, 0.55) 40%, rgba(36, 74, 62, 0) 100%),
-    radial-gradient(50% 70% at 112% 112%, rgb(52, 92, 76) 0%, rgba(52, 92, 76, 0.4) 40%, rgba(52, 92, 76, 0) 100%),
-    linear-gradient(180deg, rgb(226, 236, 216) 0%, rgb(148, 182, 156) 100%); }
-  [data-p='crate'] { background:
-    radial-gradient(55% 70% at 88% 6%, rgb(226, 206, 238) 0%, rgba(226, 206, 238, 0) 100%),
-    radial-gradient(45% 60% at 40% -10%, rgb(242, 196, 186) 0%, rgba(242, 196, 186, 0) 100%),
-    radial-gradient(60% 85% at -12% 112%, rgb(92, 52, 78) 0%, rgba(92, 52, 78, 0.55) 40%, rgba(92, 52, 78, 0) 100%),
-    linear-gradient(180deg, rgb(244, 230, 226) 0%, rgb(196, 160, 170) 100%); }
-  .ui { position: absolute; inset: 0; width: 1200px; height: 853px; z-index: 2; }
+  /* 2026-12-04, after Ian's blurred-photo reference: the ground is an out-of-focus photograph, not a geometric gradient.
+     Muted organic patches (a beige, a pale pink, the project's grey-blue or sage or mauve, one dark stem, a deep corner)
+     heavily blurred, with film grain. Patches are listed per project in the script below */
+  .ground { position: absolute; inset: -12%; filter: blur(64px) saturate(0.9); z-index: 0; }
+  .ground i { position: absolute; border-radius: 50%; }
+  .ui { position: absolute; inset: 0; width: 1200px; height: 853px; z-index: 3; }
   .ui img { position: absolute; inset: 0; width: 1200px; height: 853px; }
-  .lift { position: absolute; z-index: 1; box-shadow: 0 24px 60px -24px rgba(60, 60, 60, 0.22); background: #fff; }
-  .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; mix-blend-mode: overlay; pointer-events: none; z-index: 0; }
+  .lift { position: absolute; z-index: 2; box-shadow: 0 24px 60px -24px rgba(60, 60, 60, 0.22); background: #fff; }
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.5; mix-blend-mode: overlay; pointer-events: none; z-index: 1; }
 </style></head><body>
+<div class="ground" id="ground"></div>
 <div id="stage"></div>
 <svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept="0.9"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
 <script>
@@ -37,9 +25,27 @@
   // each screen's measured box (1200 x 853 space): left, top, right, bottom, and its corner radii (tl tr br bl)
   const set = {
     moober: { src: '/Users/iankim/Desktop/moobercover.png', boxes: [[82.5, 156.67, W, H, '16px 0 0 0']] },
-    crate: { src: '/Users/iankim/Desktop/portfolio-handoff/src/assets/reel/crate.jpg', boxes: [[96, 150, W, H, '16px 0 0 0']] },
+    crate: { src: '/Users/iankim/Desktop/portfolio-handoff/src/assets/reel/crate.jpg', boxes: [[115, 169, W, H, '44px 0 0 0']] },   // the app window itself, without the old panel's grey rim
     buzzit: { src: '/Users/iankim/Desktop/buzzitmockup.png', boxes: [[172.5, 158.33, 544.17, H, '18px 18px 0 0'], [656.04, 0, 1027.29, 687.71, '0 0 18px 18px']] },
   }[p];
+  // the ground: base colour, then patches [left %, top %, width %, height %, colour, rotation] in the 124% ground box
+  const grounds = {
+    moober: ['rgb(198, 204, 208)', [
+      [62, -6, 56, 48, 'rgb(118, 138, 160)'], [6, 0, 40, 40, 'rgb(214, 206, 188)'], [38, 4, 30, 26, 'rgb(228, 212, 216)'],
+      [30, -8, 6, 36, 'rgb(66, 80, 80)', -12], [6, 34, 22, 30, 'rgb(168, 166, 148)'], [-6, 66, 34, 52, 'rgb(62, 74, 98)'],
+      [80, 80, 30, 34, 'rgb(70, 78, 100)']]],
+    buzzit: ['rgb(198, 200, 188)', [
+      [4, 8, 40, 42, 'rgb(208, 200, 176)'], [-2, 62, 36, 48, 'rgb(128, 144, 118)'], [40, 30, 26, 40, 'rgb(226, 210, 212)'],
+      [24, -6, 7, 34, 'rgb(60, 78, 68)', -12], [74, 6, 40, 50, 'rgb(140, 160, 158)'], [80, 72, 32, 40, 'rgb(62, 76, 80)'],
+      [50, 84, 28, 24, 'rgb(176, 182, 168)']]],
+    crate: ['rgb(206, 198, 200)', [
+      [66, -6, 52, 48, 'rgb(170, 160, 188)'], [36, 2, 34, 28, 'rgb(230, 214, 216)'], [6, 4, 36, 40, 'rgb(212, 200, 184)'],
+      [28, -8, 6, 34, 'rgb(88, 70, 84)', -10], [6, 40, 22, 30, 'rgb(184, 168, 170)'], [-6, 66, 34, 52, 'rgb(90, 66, 86)'],
+      [80, 80, 30, 34, 'rgb(96, 82, 104)']]],
+  }[p];
+  const ground = document.getElementById('ground');
+  ground.style.background = grounds[0];
+  ground.innerHTML = grounds[1].map(([l, t, w, h, c, r = 0]) => `<i style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;background:${c};transform:rotate(${r}deg)"></i>`).join('');
   document.getElementById('stage').innerHTML = set.boxes.map(([l, t, r, b, rad]) =>
     `<div class="lift" style="left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;border-radius:${rad}"></div>
      <div class="ui" style="clip-path: inset(${t}px ${W - r}px ${H - b}px ${l}px round ${rad})"><img src="file://${set.src}"></div>`).join('');
