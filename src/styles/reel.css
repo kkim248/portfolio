@@ -185,10 +185,11 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
   :root[data-home='b'] .index button { height: auto; min-height: var(--row); flex-direction: column; align-items: flex-end; justify-content: flex-start; padding: 3px 0; }
   :root[data-home='b'] .index button[aria-current='true'] .index__desc { display: block; color: var(--muted); font-size: var(--fs-label); font-family: var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; padding-top: 2px; }
 
-  /* a, column (segerman.dev): a narrower column of covers stacked tight, all equal; the names live in the index */
+  /* a, column (segerman.dev): a narrower column of covers stacked tight, all equal; the names live in the index.
+     The centred cover keeps its caption (name, one line, status) for quick context (2026-12-08) */
   :root[data-home='a'] .reel { --cw: min(70svh, 100vw - 760px, 680px); }
-  :root[data-home='a'] .reel .card__cap { display: none; }
   :root[data-home='a'] .index__mark { display: none; }   /* a: just the names, the current one in ink */
+  :root[data-home='a'] .card__cap > .mono { display: none; }   /* a: the caption is just the name and its line; Ian didn't like the status on the right */
 
   /* b, index beside (caitynli.com): the projects listed right beside the sidebar; one big cover at a time,
      hung from the paragraph's line, its name on the left and its tag on the right beneath */
