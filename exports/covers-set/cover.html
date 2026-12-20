@@ -46,7 +46,7 @@
   const ground = document.getElementById('ground');
   ground.style.background = grounds[0];
   ground.innerHTML = grounds[1].map(([l, t, w, h, c, r = 0]) => `<i style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;background:${c};transform:rotate(${r}deg)"></i>`).join('');
-  document.getElementById('stage').innerHTML = set.boxes.map(([l, t, r, b, rad]) =>
+  if (!new URLSearchParams(location.search).has('ground')) document.getElementById('stage').innerHTML = set.boxes.map(([l, t, r, b, rad]) =>
     `<div class="lift" style="left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;border-radius:${rad}"></div>
      <div class="ui" style="clip-path: inset(${t}px ${W - r}px ${H - b}px ${l}px round ${rad})"><img src="file://${set.src}"></div>`).join('');
 </script>

@@ -24,6 +24,8 @@
   --fs-label: 11px;
   --fs-pill: 13px;
   --lh: 1.55;
+  --lh-body: 1.5;                       /* long reading text (case studies): 150% (Caleb Wu's guide, 2026-12-19) */
+  --measure: 66ch;                      /* the widest a line of reading text may run */
   --track-label: 0.04em;
   --w-strong: 500;
 

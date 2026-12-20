@@ -24,7 +24,7 @@ const init = () => {
 
   const items = $$('[data-reel] > li'), N = items.length / 2, caps = items.map((li) => li.querySelector('.card__cap'));
   const goes = $$('[data-go]'), markEl = $('[data-mark]');
-  const mats = $$('[data-mat]'), dapples = $$('[data-dapple]'), clock = $('[data-clock]');
+  const mats = $$('[data-mat]'), dapples = $$('[data-dapple]');
 
   // ---- state ----
   let target = 0, cur = 0, vel = 0, step = 470, snapT = 0;
@@ -70,10 +70,6 @@ const init = () => {
   });
   goes.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go)), on));
   homes.forEach((b) => b.addEventListener('click', () => { setHome(b.dataset.devHome); history.replaceState(null, '', b.dataset.devHome === 'a' ? location.pathname : '?home=' + b.dataset.devHome); }, on));
-
-  // ---- clock ----
-  const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ', SF'; };
-  tick(); const clockT = setInterval(tick, 15000);
 
   // ---- the reel ----
   const drawReel = (t) => {
@@ -122,7 +118,7 @@ const init = () => {
   };
   raf = requestAnimationFrame(frame);
 
-  addEventListener('pagehide', () => { cancelAnimationFrame(raf); clearInterval(clockT); ac.abort(); }, { once: true });
+  addEventListener('pagehide', () => { cancelAnimationFrame(raf); ac.abort(); }, { once: true });
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The link preview (public/og.jpg, 1200 x 630), 2026-12-19: the new site in one frame. White, the name and one line
+     on the left as in the sidebar, the three covers in a row. Render: node exports/og/render.mjs -->
+<style>
+  @font-face { font-family: 'Instrument Sans'; src: url('file:///Users/iankim/Desktop/portfolio-handoff/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fff; font-family: 'Instrument Sans'; color: #1F221E; -webkit-font-smoothing: antialiased; }
+  .hd { position: absolute; left: 64px; top: 64px; }
+  .hd b { display: block; font-weight: 500; font-size: 30px; letter-spacing: -0.01em; }
+  .hd span { display: block; margin-top: 6px; font-size: 22px; color: #6B7567; }
+  .row { position: absolute; left: 64px; right: 64px; bottom: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .row img { width: 100%; aspect-ratio: 1200 / 853; object-fit: cover; border-radius: 14px; display: block; }
+  .row p { margin: 12px 0 0; font-size: 18px; } .row p span { color: #6B7567; }
+</style></head><body>
+<div class="hd"><b>Ian Kim</b><span>Product designer at UC Davis</span></div>
+<div class="row">
+  <div><img src="file:///Users/iankim/Desktop/portfolio-handoff/src/assets/reel/moober-pastel.jpg"><p>Moober <span>Rides for Davis students</span></p></div>
+  <div><img src="file:///Users/iankim/Desktop/portfolio-handoff/src/assets/reel/buzzit-pastel.jpg"><p>Buzzit <span>Student marketplace</span></p></div>
+  <div><img src="file:///Users/iankim/Desktop/portfolio-handoff/src/assets/reel/crate-pastel.jpg"><p>Crate <span>A library for my beats</span></p></div>
+</div>
+</body></html>

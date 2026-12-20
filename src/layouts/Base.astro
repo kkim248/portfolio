@@ -4,10 +4,11 @@ import '@fontsource-variable/newsreader/opsz-italic.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; noindex?: boolean }
 const {
   title = 'Ian Kim, product designer',
   description = "Ian Kim is a designer at UC Davis with an artist's eye for detail.",
+  noindex = false,
 } = Astro.props;
 
 // the page lifts off the sheet and the next one settles onto it; the light and the cover are not part of this
@@ -25,6 +26,7 @@ const turn = { forwards: sheet, backwards: sheet };
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
+  {noindex && <meta name="robots" content="noindex">}
   <meta name="theme-color" content="#F4F2EC">
   <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
   <!-- the tab icon: a sprig from Anna Atkins's cyanotype of Spiraea aruncus, printed in the site blue (scripts/make-icon.mjs) -->

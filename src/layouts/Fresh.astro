@@ -3,12 +3,19 @@
 // one accent colour (sage). Tokens: src/styles/reel.css. No light, no paper, no page transitions.
 import '@fontsource-variable/instrument-sans/wght.css';
 import '../styles/reel.css';
+import { links } from '../data/site';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; noindex?: boolean }
 const {
   title = 'Ian Kim, product designer',
   description = 'Ian Kim is a product designer and a senior at UC Davis, and the only designer on two live student apps.',
+  noindex = false,
 } = Astro.props;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Ian Kim', jobTitle: 'Product designer',
+  url: Astro.site?.href, affiliation: { '@type': 'CollegeOrUniversity', name: 'University of California, Davis' },
+  sameAs: [links.linkedin, links.twitter].filter(Boolean),
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -17,6 +24,7 @@ const {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
+  {noindex && <meta name="robots" content="noindex">}
   <meta name="theme-color" content="#FFFFFF">
   <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
@@ -27,7 +35,14 @@ const {
   <meta property="og:description" content={description}>
   <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)}>
   <meta property="og:image" content={new URL('/og.jpg', Astro.site)}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ian Kim, product designer: covers of Moober, Buzzit and Crate.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={new URL('/og.jpg', Astro.site)}>
+  <script type="application/ld+json" set:html={JSON.stringify(person)} />
   <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vercel Web Analytics -->
   <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
