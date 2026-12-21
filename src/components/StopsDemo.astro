@@ -1,0 +1,86 @@
+---
+// Close-up of the top of the trip page (as in MooberDemo and Ian's Figma 7967:2748): the route, then the dark band
+// where the timeline draws down and each stop appears in turn, your stop in Fresno marked in blue. Laid out at 358px
+// and zoomed to fit the plate. Names and times are made up.
+---
+<div class="sd" data-sd role="img" aria-label="The top of a trip page: Davis to Fresno to Los Angeles, $18. A timeline shows the pick up at MU Turnaround in Davis, your stop in Fresno, and the drop off in Los Angeles.">
+  <div class="sd__card" data-card>
+    <div class="sd__top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><p class="sd__h">Trip Details</p><p class="sd__r">Davis → Fresno → Los Angeles</p></div>
+      <b>$18</b>
+    </div>
+    <div class="sd__band">
+      <p class="sd__date">Friday, Jan 9 1:00 PM</p>
+      <ol class="sd__stops">
+        <li><b>Pick Up:</b> MU Turnaround, Davis</li>
+        <li class="is-you"><b>Your stop:</b> Fresno</li>
+        <li><b>Drop off:</b> Los Angeles</li>
+      </ol>
+    </div>
+    <div class="sd__body">
+      <p class="sd__driver"><i>S</i>Sofia<span>Contact</span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sd { width: 100%; }
+  .sd__card { width: 358px; zoom: var(--k, 1); overflow: hidden; border-radius: 8px; background: #fff; box-shadow: var(--shadow-screen); font-family: Inter, var(--sans); color: #111; -webkit-font-smoothing: antialiased; }
+  .sd p { margin: 0; }
+  .sd__top { display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+  .sd__top svg { width: 24px; height: 24px; flex: none; }
+  .sd__top div { flex: 1; }
+  .sd__h { font-size: 17px; font-weight: 700; }
+  .sd__r { font-size: 13px; color: #444; }
+  .sd__top b { font-size: 20px; font-weight: 800; }
+  .sd__band { padding: 16px 20px 18px; background: #2b2b2b; color: #fff; display: grid; row-gap: 14px; }
+  .sd__date { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+  /* the timeline: the line draws down, the stops come in one by one */
+  .sd__stops { position: relative; list-style: none; margin: 0; padding: 0 0 0 30px; display: grid; row-gap: 12px; font-size: 13px; }
+  .sd__stops::before { content: ''; position: absolute; left: 5px; top: 7px; bottom: 7px; width: 2px; background: #fff; transform-origin: top; transform: scaleY(var(--draw, 1)); transition: transform 1.3s cubic-bezier(0.45, 0, 0.2, 1); }
+  .sd__stops li { position: relative; opacity: var(--on, 1); transform: translateY(var(--rise, 0)); transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sd__stops li::before { content: ''; position: absolute; left: -30px; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: #2b2b2b; box-shadow: inset 0 0 0 2px #fff; }
+  .sd__stops li:last-child::before { background: #fff; }
+  .sd__stops .is-you { color: #fff; }
+  .sd__stops .is-you::before { left: -28px; top: 3px; width: 8px; height: 8px; background: #8fa0ff; box-shadow: none; }
+  /* your stop: a soft ring when it lands */
+  .sd__stops .is-you::after { content: ''; position: absolute; left: -32px; top: -1px; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1.5px #8fa0ff; opacity: 0; }
+  .sd__stops .is-you.is-ping::after { animation: sd-ping 1.2s ease-out 2; }
+  @keyframes sd-ping { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
+  .sd__body { padding: 16px 20px; }
+  .sd__driver { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+  .sd__driver i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #4758f0; color: #fff; font-style: normal; font-size: 13px; }
+  .sd__driver span { margin-left: auto; color: #4050d8; }
+  /* hidden state before each pass */
+  .is-reset .sd__stops { --draw: 0; }
+  .is-reset .sd__stops li { --on: 0; --rise: 6px; transition: none; }
+  .is-reset .sd__stops::before { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .sd *, .sd *::before, .sd *::after { transition: none !important; animation: none !important; } }
+</style>
+
+<script>
+  const sd = document.querySelector<HTMLElement>('[data-sd]');
+  if (sd) {
+    const card = sd.querySelector<HTMLElement>('[data-card]')!, stops = [...sd.querySelectorAll<HTMLElement>('.sd__stops li')];
+    const fit = () => card.style.setProperty('--k', String(sd.clientWidth / 360));
+    fit(); new ResizeObserver(fit).observe(sd);
+    let run = 0;
+    const wait = (ms: number, id: number) => new Promise<void>((ok, no) => setTimeout(() => (id === run ? ok() : no()), ms));
+    const play = async (id: number) => {
+      card.classList.add('is-reset'); stops.forEach((s) => s.classList.remove('is-ping')); void card.offsetWidth; await wait(500, id);
+      card.classList.remove('is-reset');
+      // the line draws over 1.3s; each stop arrives as it reaches it
+      for (const [i, s] of stops.entries()) { s.style.transitionDelay = `${[0, 0.55, 1.1][i]}s`; }
+      await wait(650, id); stops[1].classList.add('is-ping');
+      await wait(5200, id);
+      stops.forEach((s) => (s.style.transitionDelay = ''));
+      card.style.transition = 'opacity 0.35s ease'; card.style.opacity = '0'; await wait(400, id);
+      card.classList.add('is-reset'); card.style.opacity = ''; await wait(50, id);
+      play(id);
+    };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let seen = false; new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; if (seen) { const id = ++run; play(id).catch(() => {}); } else run++; }, { threshold: 0.4 }).observe(sd);
+    }
+  }
+</script>

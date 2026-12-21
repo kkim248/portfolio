@@ -125,6 +125,8 @@
 .flow__list { display: none; }
 @media (prefers-reduced-motion: reduce) { .flow__pulse { display: none; } }
 .cut .cut__phone { width: 46%; }
+/* close-ups of one module, live (DetourDemo, StopsDemo): less padding so the UI reads */
+.cut__plate--ui { padding: 9%; }
 .cut figcaption { display: grid; row-gap: 4px; max-width: 52ch; }
 .cut figcaption p { margin: 0; color: var(--muted); line-height: var(--lh-body); }
 

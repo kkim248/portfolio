@@ -1,0 +1,91 @@
+---
+// Close-up of the driver's "Open to pickups along the way?" module (Figma: Wireframes 8076:4113, mobile active),
+// played by a cursor: switch it on, the Max Detour row opens, pick 15 min, hold, switch it off, repeat.
+// The card is laid out at its own 358px and zoomed to fit the plate.
+---
+<div class="dd" data-dd role="img" aria-label="A driver switches on Open to pickups along the way, the Max Detour options open, and they pick 15 minutes.">
+  <div class="dd__card" data-card>
+    <div class="dd__top">
+      <p class="dd__k">Open to pickups along the way?</p>
+      <span class="dd__toggle" data-toggle><i></i></span>
+    </div>
+    <p class="dd__p">You're in control — you set the max detour. Riders on your route can find your ride.</p>
+    <div class="dd__more"><div>
+      <p class="dd__row"><b>Max Detour</b><span>Shortest detour shown first</span></p>
+      <div class="dd__chips"><span>5 min</span><span data-pick>15 min</span><span>30 min</span></div>
+    </div></div>
+    <span class="dd__cursor" data-cursor data-shape="arrow"><span class="dd__cy">
+      <svg class="dd__c-arrow" viewBox="0 0 28 28"><path d="M8 4v18l4.6-4.4 3 6.8 3-1.3-3-6.7H22z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="dd__c-hand" viewBox="0 0 28 28"><path d="M11 13V5.5a1.6 1.6 0 013.2 0V12m0-1.5a1.6 1.6 0 013.2 0V13m0-1a1.6 1.6 0 013.2 0v5.5c0 3.6-2.6 6.5-6.4 6.5h-1.2c-2.2 0-3.6-1-4.9-2.8L5.6 16.4a1.6 1.6 0 012.6-1.8L11 17.4" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span></span>
+  </div>
+</div>
+
+<style>
+  .dd { width: 100%; }
+  .dd__card { position: relative; width: 358px; zoom: var(--k, 1); display: grid; padding: 16px 24px; border: 1px solid #b9b9b9; border-radius: 8px; background: #fff; box-shadow: var(--shadow-screen); font-family: Inter, var(--sans); color: #202023; -webkit-font-smoothing: antialiased; }
+  .dd p { margin: 0; }
+  .dd__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .dd__k { font-size: 14px; font-weight: 700; }
+  .dd__p { font-size: 14px; line-height: 1.3; color: #858585; }
+  /* the switch */
+  .dd__toggle { position: relative; width: 51px; height: 27.5px; border-radius: 14px; background: #c4c4c6; transition: background-color 0.3s ease; }
+  .dd__toggle i { position: absolute; left: 2.5px; top: 2.5px; width: 22.5px; height: 22.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .is-on .dd__toggle { background: #4758f4; }
+  .is-on .dd__toggle i { transform: translateX(23.5px); }
+  .dd__toggle.is-press i { width: 26px; }
+  /* the Max Detour row opens below */
+  .dd__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.45, 0, 0.2, 1); }
+  .dd__more > div { overflow: hidden; display: grid; row-gap: 8px; padding-top: 0; opacity: 0; transition: opacity 0.2s ease, padding 0.5s cubic-bezier(0.45, 0, 0.2, 1); }
+  .is-on .dd__more { grid-template-rows: 1fr; }
+  .is-on .dd__more > div { padding-top: 24px; opacity: 1; transition: opacity 0.4s ease 0.15s, padding 0.5s cubic-bezier(0.45, 0, 0.2, 1); }
+  .dd__row { display: flex; justify-content: space-between; font-size: 14px; }
+  .dd__row span { color: #858585; }
+  .dd__chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .dd__chips span { height: 48px; display: grid; place-items: center; border-radius: 8px; box-shadow: inset 0 0 0 2px #b9b9b9; font-size: 16px; font-weight: 700; color: #858585; transition: box-shadow 0.2s ease, color 0.2s ease, transform 0.12s ease; }
+  .dd__chips .is-hover { box-shadow: inset 0 0 0 2px #8a8a8a; }
+  .dd__chips .is-picked { box-shadow: inset 0 0 0 2px #202023; color: #202023; }
+  .dd__chips .is-press { transform: scale(0.97); }
+  /* cursor, moved on two layers so it travels in a slight arc */
+  .dd__cursor { position: absolute; z-index: 2; left: 0; top: 0; width: 28px; height: 28px; transform: translateX(var(--x, 300px)); transition: transform var(--t, 0.8s) cubic-bezier(0.45, 0, 0.2, 1); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+  .dd__cy { position: absolute; inset: 0; transform: translateY(var(--y, 120px)); transition: transform var(--t, 0.8s) cubic-bezier(0.3, 0, 0.1, 1); }
+  .dd__cursor svg { position: absolute; inset: 0; width: 28px; height: 28px; opacity: 0; transition: transform 0.12s ease; }
+  .dd__c-arrow { left: -8px !important; top: -4px !important; }
+  .dd__c-hand { left: -12px !important; top: -4px !important; }
+  .dd__cursor[data-shape='arrow'] .dd__c-arrow, .dd__cursor[data-shape='hand'] .dd__c-hand { opacity: 1; }
+  .dd__cursor.is-down svg { transform: scale(0.86); }
+  @media (prefers-reduced-motion: reduce) { .dd *, .dd *::before { transition: none !important; } }
+</style>
+
+<script>
+  const dd = document.querySelector<HTMLElement>('[data-dd]');
+  if (dd) {
+    const card = dd.querySelector<HTMLElement>('[data-card]')!, toggle = dd.querySelector<HTMLElement>('[data-toggle]')!, pick = dd.querySelector<HTMLElement>('[data-pick]')!, cursor = dd.querySelector<HTMLElement>('[data-cursor]')!;
+    const fit = () => card.style.setProperty('--k', String(dd.clientWidth / 360));
+    fit(); new ResizeObserver(fit).observe(dd);
+    let run = 0;
+    const wait = (ms: number, id: number) => new Promise<void>((ok, no) => setTimeout(() => (id === run ? ok() : no()), ms));
+    // centre of an element in the card's own pixels
+    const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(), c = card.getBoundingClientRect(), k = c.width / 360; return { x: (r.left - c.left + r.width / 2) / k, y: (r.top - c.top + r.height / 2) / k }; };
+    const move = async (x: number, y: number, ms: number, id: number, shape = 'arrow') => {
+      cursor.style.setProperty('--t', `${ms}ms`); cursor.style.setProperty('--x', `${x}px`); cursor.style.setProperty('--y', `${y}px`);
+      await wait(ms * 0.8, id); cursor.dataset.shape = shape; await wait(ms * 0.2, id);
+    };
+    const click = async (id: number, el: HTMLElement) => { cursor.classList.add('is-down'); el.classList.add('is-press'); await wait(130, id); cursor.classList.remove('is-down'); el.classList.remove('is-press'); await wait(80, id); };
+    const play = async (id: number) => {
+      card.classList.remove('is-on'); pick.classList.remove('is-picked', 'is-hover');
+      cursor.style.setProperty('--t', '0s'); cursor.style.setProperty('--x', '250px'); cursor.style.setProperty('--y', '150px'); cursor.dataset.shape = 'arrow';
+      await wait(900, id);
+      const t = mid(toggle); await move(t.x + 4, t.y + 2, 900, id, 'hand'); await wait(150, id); await click(id, toggle);
+      card.classList.add('is-on'); await wait(800, id);
+      const p = mid(pick); await move(p.x + 6, p.y + 4, 800, id, 'hand'); pick.classList.add('is-hover'); await wait(250, id); await click(id, pick);
+      pick.classList.remove('is-hover'); pick.classList.add('is-picked'); cursor.dataset.shape = 'arrow';
+      await move(p.x + 60, p.y + 50, 700, id); await wait(2400, id);
+      await move(t.x + 4, t.y + 2, 900, id, 'hand'); await wait(150, id); await click(id, toggle);
+      card.classList.remove('is-on'); pick.classList.remove('is-picked'); await move(250, 150, 900, id); await wait(400, id);
+      play(id);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { card.classList.add('is-on'); pick.classList.add('is-picked'); cursor.hidden = true; }
+    else { let seen = false; new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; if (seen) { const id = ++run; play(id).catch(() => {}); } else run++; }, { threshold: 0.4 }).observe(dd); }
+  }
+</script>

@@ -11,10 +11,11 @@ import { Image } from 'astro:assets';
 import Fresh from '../../layouts/Fresh.astro';
 import Rail from '../../components/Rail.astro';
 import MooberDemo from '../../components/MooberDemo.astro';
+import DetourDemo from '../../components/DetourDemo.astro';
+import StopsDemo from '../../components/StopsDemo.astro';
 import '../../styles/case.css';
 import cover from '../../assets/reel/moober-pastel.jpg';
 import before from '../../assets/moober/moober-search-before.png';
-import mobileTrip from '../../assets/moober/mobile-trip-la.png';
 import tierDirect from '../../assets/moober/tier-direct.png';
 import tierRoute from '../../assets/moober/tier-route.png';
 import tierNearby from '../../assets/moober/tier-nearby.png';
@@ -27,7 +28,6 @@ const sections: [string, string][] = [['overview', 'Overview'], ['problem', 'Pro
 const stats: [string, string][] = [['2,000+', 'students use Moober'], ['2,300+', 'rides completed'], ['2', 'ways to ride: carpool, or split an Uber']];
 const facts: [string, string][] = [['Role', 'Sole product designer'], ['Team', '2 PMs, 1 GD, 1 PMM, 4 SWEs'], ['Timeline', 'Spring 2026'], ['Status', 'Live, search in build']];
 const shot = { widths: [800, 1200, 1600, 2400], sizes: '(min-width: 1100px) min(50vw, 1120px), 90vw', quality: 88 };
-const phone = { widths: [300, 520, 780], sizes: '(min-width: 1100px) 190px, 28vw', quality: 88 };
 const tiers = [
   { src: tierDirect, name: 'Direct', note: 'Free', sub: 'Matches the city', calls: 0, alt: 'A Direct result: Davis to Fresno, Friday March 8 at noon, $15, two of four seats taken.' },
   { src: tierRoute, name: 'On your route', note: 'About 2 map calls', sub: 'Checks the driver’s route', calls: 2, spends: true, alt: 'An On your route result: Davis to Los Angeles with a stop partway along the route, $15.' },
@@ -189,11 +189,11 @@ const ideas = [
             <figcaption><h3>Only one tier spends map calls</h3><p>Only On your route needs a route check. Direct matches on the city and Nearby shows how far a ride ends from you, so both are free.</p></figcaption>
           </figure>
           <figure class="cut">
-            <div class="cut__plate"><img src="/media/moober-toggle.gif" width="1438" height="820" alt="Posting a carpool: the toggle for pickups along the way and the maximum detour." loading="lazy" decoding="async" /></div>
+            <div class="cut__plate cut__plate--ui"><DetourDemo /></div>
             <figcaption><h3>Drivers decide how far they'll go</h3><p>It's their time, so it's their call. They opt in and pick a 5, 15 or 30 minute detour, and riders never have to negotiate.</p></figcaption>
           </figure>
           <figure class="cut">
-            <div class="cut__plate"><Image class="cut__phone" src={mobileTrip} alt="A Davis to Los Angeles trip on a phone, with the rider's stop in Fresno along the way." {...phone} /></div>
+            <div class="cut__plate cut__plate--ui"><StopsDemo /></div>
             <figcaption><h3>No surprises after booking</h3><p>Riding with someone headed elsewhere takes trust, so the trip page shows the pickup, your stop and the drop-off before you book.</p></figcaption>
           </figure>
         </div>
