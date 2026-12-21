@@ -1,8 +1,9 @@
 ---
 // The new site (hero D, 2026-12-03): white page, Instrument Sans for everything, Geist Mono for small labels,
-// one accent colour (sage). Tokens: src/styles/reel.css. No light, no paper, no page transitions.
+// one accent colour (sage). Tokens: src/styles/reel.css. No light, no paper. Page transitions: src/styles/vt.css.
 import '@fontsource-variable/instrument-sans/wght.css';
 import '../styles/reel.css';
+import '../styles/vt.css';
 import { links } from '../data/site';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
@@ -50,5 +51,20 @@ const person = {
 </head>
 <body class="fresh">
   <slot />
+  <script>
+    // as you leave the homepage for a case study, name the cover you clicked so it can grow into the hero.
+    // The warp layer draws the covers on a canvas and hides the cards' own pictures, so show the picture again first
+    window.addEventListener('pageswap', (e: any) => {
+      const to = e.activation?.entry?.url; if (!e.viewTransition || !to) return;
+      const path = new URL(to).pathname, card = [...document.querySelectorAll<HTMLAnchorElement>('li:not([data-copy]) a.card')].find((a) => new URL(a.href).pathname === path);
+      const img = card?.querySelector<HTMLElement>('.card__art'); if (!img) return;
+      const media = card!.querySelector<HTMLElement>('.card__media.is-gl'); if (media) { media.classList.remove('is-gl'); media.dataset.vtGl = ''; }
+      const warp = document.querySelector<HTMLElement>('[data-warp]'); if (warp) warp.style.visibility = 'hidden';
+      img.style.viewTransitionName = 'vt-cover';
+    });
+    // coming back to the homepage, put the canvas back (the page may be restored from the back-forward cache)
+    window.addEventListener('pageshow', () => { const warp = document.querySelector<HTMLElement>('[data-warp]'); if (warp) warp.style.visibility = ''; document.querySelectorAll<HTMLElement>('.card__art').forEach((i) => (i.style.viewTransitionName = ''));
+      document.querySelectorAll<HTMLElement>('[data-vt-gl]').forEach((m) => { m.classList.add('is-gl'); delete m.dataset.vtGl; }); });
+  </script>
 </body>
 </html>
