@@ -41,6 +41,9 @@
 /* sections: a quiet label, a heading, a short text, then the visual. Blocks inside are spaced by the gap alone */
 .sec { margin-top: var(--s-7); display: grid; row-gap: var(--s-5); scroll-margin-top: var(--s-5); }
 
+/* selected text takes a tint of the project's ground (--case-sel, the deepest tone in its gradient: browsers only allow a flat colour here) */
+.cs ::selection { background: rgba(var(--case-sel), 0.26); color: var(--ink); }
+
 /* plates: one shape for every screen, on the project's cover ground, the caption under it */
 .plate { position: relative; margin: 0; max-width: var(--case-col); aspect-ratio: 3 / 2; border-radius: var(--r-cover); overflow: hidden;
   background: var(--ground) center / cover; display: grid; place-items: center; padding: 6%; }
