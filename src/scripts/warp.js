@@ -137,7 +137,7 @@ export const startWarp = (canvas, items, { mat }) => {
     gl.uniform2f(U.uView, W, H); gl.uniform1f(U.uWarp, warp); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uH, H);
     for (const c of cards) {
       c.zoom += ((c.a.matches(':hover') ? 1.03 : 1) - c.zoom) * 0.06;   // the hover zoom the DOM picture had
-      if (!c.tex || c.li.style.visibility === 'hidden') continue;
+      if (!c.tex || c.li.style.visibility === 'hidden' || 'vtLift' in c.media.dataset) continue;   // a cover in a page transition shows its own picture (Fresh.astro)
       const alpha = Number(c.li.style.opacity || 1);
       if (alpha <= 0.01) continue;
       const r = c.media.getBoundingClientRect();

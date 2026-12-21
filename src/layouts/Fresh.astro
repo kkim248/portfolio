@@ -22,6 +22,8 @@ const person = {
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- page transitions on (src/styles/vt.css). Inline: Chrome skips the opt-in when it only sits in the built stylesheet -->
+  <style is:inline>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
@@ -51,20 +53,37 @@ const person = {
 </head>
 <body class="fresh">
   <slot />
-  <script>
-    // as you leave the homepage for a case study, name the cover you clicked so it can grow into the hero.
-    // The warp layer draws the covers on a canvas and hides the cards' own pictures, so show the picture again first
-    window.addEventListener('pageswap', (e: any) => {
-      const to = e.activation?.entry?.url; if (!e.viewTransition || !to) return;
-      const path = new URL(to).pathname, card = [...document.querySelectorAll<HTMLAnchorElement>('li:not([data-copy]) a.card')].find((a) => new URL(a.href).pathname === path);
-      const img = card?.querySelector<HTMLElement>('.card__art'); if (!img) return;
-      const media = card!.querySelector<HTMLElement>('.card__media.is-gl'); if (media) { media.classList.remove('is-gl'); media.dataset.vtGl = ''; }
-      const warp = document.querySelector<HTMLElement>('[data-warp]'); if (warp) warp.style.visibility = 'hidden';
-      img.style.viewTransitionName = 'vt-cover';
-    });
-    // coming back to the homepage, put the canvas back (the page may be restored from the back-forward cache)
-    window.addEventListener('pageshow', () => { const warp = document.querySelector<HTMLElement>('[data-warp]'); if (warp) warp.style.visibility = ''; document.querySelectorAll<HTMLElement>('.card__art').forEach((i) => (i.style.viewTransitionName = ''));
-      document.querySelectorAll<HTMLElement>('[data-vt-gl]').forEach((m) => { m.classList.add('is-gl'); delete m.dataset.vtGl; }); });
+  <!-- page transitions (src/styles/vt.css). Inline, so the pagereveal listener is in place before the first paint.
+       Opening a case study from its cover, the cover grows into the hero; going back home, the hero shrinks back into
+       its cover; anywhere else, a plain fade. The warp layer draws the covers on a canvas and hides the cards' own
+       pictures (.is-gl), so the one cover that moves is marked data-vt-lift: the canvas skips it and it shows its own picture
+       (vt.css) for the length of the transition -->
+  <script is:inline>
+    (() => {
+      const cardFor = (url) => { const path = new URL(url).pathname; return [...document.querySelectorAll('li:not([data-copy]) a.card')].find((a) => new URL(a.href).pathname === path); };
+      const lift = (card) => {
+        const img = card && card.querySelector('.card__art'); if (!img) return null;
+        const media = card.querySelector('.card__media');
+        media.dataset.vtLift = ''; img.style.viewTransitionName = 'vt-cover';
+        return () => { img.style.viewTransitionName = ''; delete media.dataset.vtLift; };
+      };
+      let undo = null;
+      // leaving: the homepage names the cover you clicked; a case study keeps its hero's name only when heading home
+      addEventListener('pageswap', (e) => {
+        const to = e.activation && e.activation.entry && e.activation.entry.url; if (!e.viewTransition || !to) return;
+        undo = lift(cardFor(to));
+        const hero = document.querySelector('.cs__cover img');
+        if (hero && new URL(to).pathname !== '/') hero.style.viewTransitionName = 'none';
+      });
+      // arriving home from a case study: name its cover, so the hero shrinks back into it
+      addEventListener('pagereveal', (e) => {
+        const from = window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url;
+        if (!e.viewTransition || !from) return;
+        const back = lift(cardFor(from)); if (back) e.viewTransition.finished.finally(back);
+      });
+      // a page restored from the back-forward cache: undo whatever leaving it changed
+      addEventListener('pageshow', () => { if (undo) { undo(); undo = null; } const hero = document.querySelector('.cs__cover img'); if (hero) hero.style.viewTransitionName = ''; });
+    })();
   </script>
 </body>
 </html>
