@@ -1,0 +1,177 @@
+/* A case study on the new site (2026-12-20, Moober first). Tokens come from reel.css; every rule here uses them.
+   Desktop: the shared sidebar stays fixed on the left with a way back and the sections; the page scrolls beside it.
+   Reading text runs at most 66ch at 150% (Caleb Wu's guide).
+
+   The system (audited 2026-12-21):
+   - type: the title at --fs-title; every other heading (section and box) at --fs-nav, weight 500; reading text at --fs.
+     Nothing on the page is bigger than the title, except the how-might-we line in Research, which Ian wants big.
+   - colour: ink for headings, --text for reading, --muted for captions and the second line in a box; the project's one
+     accent (--case-acc) only for small labels inside boxes and the chosen idea.
+   - surfaces: screens and photos sit on the cover ground (--ground, radius --r-cover); text never sits on the ground.
+     Text groups sit in soft grey boxes (radius --r-screen, 8px apart). Cards on a plate are white.
+   - rhythm: --s-7 between sections, --s-5 between blocks inside one, --s-3 from a visual to its caption. */
+
+.cs__open, .sec, .plate { grid-template-columns: minmax(0, 1fr); }
+.cs__main { min-width: 0; padding: var(--s-5) var(--edge-s) var(--s-6); }
+.cs h1, .cs h2, .cs h3 { margin: 0; font-weight: var(--w-strong); color: var(--ink); }
+.cs h1 { font-size: var(--fs-title); line-height: 1.25; }
+.cs h2, .cs h3 { font-size: var(--fs-nav); line-height: 1.35; }
+.txt { max-width: var(--measure); display: grid; row-gap: var(--s-1); }
+.txt p:not(.mono), .refl p, .note { margin: 0; color: var(--text); line-height: var(--lh-body); }
+.txt .mono { margin-bottom: var(--s-1); }
+.cap { color: var(--muted); }
+
+/* the sidebar: the name and tabs, a way back, then the sections by name; quiet grey, the one being read in ink */
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--s-1); }
+.toc ol a { color: var(--dim); transition: color var(--t-fast) ease; }
+.toc ol a:hover, .toc ol a[aria-current] { color: var(--ink); }
+.toc__back { display: inline-flex; gap: var(--s-1); margin-bottom: var(--s-4); color: var(--muted); transition: color var(--t-fast) ease; }
+.toc__back span { transition: transform var(--t-fast) var(--ease); }
+.toc__back:hover span { transform: translateX(-3px); }
+
+/* the opening: the project, the title, the facts, the cover */
+.cs__open { display: grid; row-gap: var(--s-3); }
+.cs__open h1 { margin-top: var(--s-1); }
+.cs__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3) var(--s-4); margin: var(--s-1) 0 0; max-width: var(--case-col); }
+.cs__facts div { display: grid; row-gap: var(--s-1); align-content: start; }
+.cs__facts dd { margin: 0; color: var(--ink); }
+.cs__cover { margin: var(--s-4) 0 0; max-width: var(--case-col); border-radius: var(--r-cover); overflow: hidden; }
+.cs__cover img { display: block; width: 100%; height: auto; }
+
+/* sections: a quiet label, a heading, a short text, then the visual. Blocks inside are spaced by the gap alone */
+.sec { margin-top: var(--s-7); display: grid; row-gap: var(--s-5); scroll-margin-top: var(--s-5); }
+
+/* plates: one shape for every screen, on the project's cover ground, the caption under it */
+.plate { position: relative; margin: 0; max-width: var(--case-col); aspect-ratio: 3 / 2; border-radius: var(--r-cover); overflow: hidden;
+  background: var(--ground) center / cover; display: grid; place-items: center; padding: 6%; }
+.plate img, .plate video { display: block; max-width: 100%; height: auto; border-radius: var(--r-screen); box-shadow: var(--shadow-screen); }
+.plate > .cap { position: absolute; left: 0; right: 0; top: calc(100% + var(--s-3)); }
+.plate:has(> .cap) { overflow: visible; margin-bottom: var(--s-4); }
+
+/* soft boxes: overview numbers, research findings, impact points. Grey, 8px apart, a small blue label on top */
+.box3 { list-style: none; margin: 0; padding: 0; max-width: var(--case-col); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
+.box3 li { display: grid; row-gap: 4px; align-content: start; padding: var(--s-4); border-radius: var(--r-screen); background: rgba(var(--shade), 0.04); }
+.box3 .mono { margin-bottom: var(--s-2); color: var(--case-acc); }
+.box3 p:not(.mono) { margin: 0; color: var(--muted); line-height: var(--lh-body); }
+.box3 p.box3__lead { color: var(--ink); font-size: var(--fs-nav); font-weight: var(--w-strong); }
+/* the overview numbers: one box, split in three */
+.box3--one { gap: 0; border-radius: var(--r-screen); background: rgba(var(--shade), 0.04); }
+.box3--one li { background: none; border-radius: 0; }
+.box3--one li + li { border-left: 1px solid rgba(var(--shade), 0.1); }
+/* the findings: what each changed, lined up at the bottom */
+.finds li { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
+.finds p.finds__so { padding-top: var(--s-3); color: var(--ink); }
+.finds__so span { color: var(--case-acc); font-weight: var(--w-strong); }
+
+/* the one question research left, said big: the one exception to the type rule (Ian, 2026-12-21) */
+.pull { max-width: var(--case-col); margin: 0; font-size: var(--fs-title); line-height: 1.35; color: var(--ink); text-wrap: balance; }
+
+/* explorations: four white cards on one plate, a verdict on each, the same three checks, the reason */
+.plate--ideas { aspect-ratio: auto; padding: 5%; }
+.ideas { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.ideas li { display: grid; row-gap: var(--s-2); align-content: start; padding: var(--s-4); border-radius: var(--r-screen); background: var(--bg); box-shadow: var(--shadow-screen); }
+.ideas__verdict { color: var(--muted); }
+.ideas li.is-chosen .ideas__verdict { color: var(--case-acc); }
+.ideas dl { margin: 0; display: grid; row-gap: var(--s-1); }
+.ideas dl div { display: flex; justify-content: space-between; gap: var(--s-2); padding-top: var(--s-1); border-top: 1px solid rgba(var(--shade), 0.1); }
+.ideas dt { color: var(--muted); }
+.ideas dd { margin: 0; color: var(--ink); white-space: nowrap; }
+.ideas dd.is-no { color: var(--dim); }
+.ideas__why { margin: 0; color: var(--text); line-height: var(--lh-body); }
+
+/* key decisions as cuts (Ian's reference): a plate with the screen small and centred, a title and a line under it.
+   One wide on top, two side by side under it */
+.cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); max-width: var(--case-col); }
+.cut { margin: 0; display: grid; row-gap: var(--s-3); align-content: start; }
+.cut--wide { grid-column: 1 / -1; }
+.cut__plate { aspect-ratio: 1; border-radius: var(--r-cover); background: var(--ground) center / cover; display: grid; place-items: center; padding: 12%; overflow: hidden; }
+.cut--wide .cut__plate { aspect-ratio: auto; padding: 7% 0; }
+.cut:nth-child(3) .cut__plate { background-position: right top; }
+.cut:nth-child(4) .cut__plate { background-position: left bottom; }
+.cut__plate img { display: block; max-width: 100%; height: auto; border-radius: var(--r-screen); box-shadow: var(--shadow-screen); }
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--s-3); width: 76%; }
+.tiers li { display: grid; grid-template-columns: minmax(0, 1fr) 36px 196px; align-items: center; }
+/* the tier screenshots carry their own rounded border, so no crop: the shadow follows their shape */
+.cut__plate .tiers img { width: 100%; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 18px rgba(var(--shade), 0.14)); }
+/* callouts (Ian's pick, "Tiers A"): a dot on the card's edge, a hairline out to a small white note; the one that spends in the accent */
+.tiers__line { position: relative; height: 1px; background: var(--bg); }
+.tiers__line::before { content: ''; position: absolute; left: -4px; top: -3.5px; width: 8px; height: 8px; border-radius: var(--r-dot); background: var(--bg); box-shadow: 0 0 0 1.5px rgba(var(--shade), 0.3); }
+.tiers__note { margin: 0; display: grid; row-gap: 2px; padding: var(--s-2) var(--s-3); border-radius: var(--r-screen); background: var(--pill); box-shadow: var(--shadow-pill); font-size: var(--fs-pill); }
+.tiers__note b { font-weight: var(--w-strong); color: var(--ink); }
+.tiers__note span { color: var(--muted); line-height: 1.4; }
+.tiers .is-spend .tiers__line { background: var(--case-acc); }
+.tiers .is-spend .tiers__line::before { background: var(--case-acc); box-shadow: none; }
+.tiers .is-spend .tiers__note b { color: var(--case-acc); }
+
+/* the flow: white nodes on the plate, quiet paths, dots running along them; the path that costs in the accent */
+.flow { width: 92%; height: auto; overflow: visible; font-family: var(--sans); }
+/* wires: faint solid lines; the pulse is a short bright stretch of the same line, run once per 4.8s pass, top to bottom,
+   the route check carrying on into the map API */
+.flow__path { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 1.5; }
+.flow__path--spend { stroke: rgba(76, 85, 224, 0.35); }
+.flow__pulse { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 200; stroke-dashoffset: 14; opacity: 0;
+  animation: flow-pulse 4.8s cubic-bezier(0.45, 0, 0.25, 1) infinite; animation-delay: calc(var(--i) * 0.18s); }
+.flow__pulse.flow__path--spend { stroke: var(--case-acc); }
+.flow__pulse.flow__path--api { stroke-dasharray: 40 200; stroke-dashoffset: 40; animation-delay: 0.95s; }
+@keyframes flow-pulse { 0% { stroke-dashoffset: 14; opacity: 1; } 18% { stroke-dashoffset: -100; opacity: 1; } 19%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+/* cards: flat, a hairline, no shadow; the map API is the one outlined in the accent */
+.flow__node rect { fill: var(--bg); stroke: rgba(var(--shade), 0.1); stroke-width: 1; }
+.flow__node text { font-size: var(--fs-pill); fill: var(--muted); }
+.flow__node .flow__k { font-size: var(--fs); font-weight: var(--w-strong); fill: var(--ink); }
+.flow__node.is-spend .flow__k { fill: var(--case-acc); }
+.flow__node--api rect { stroke: var(--case-acc); stroke-width: 1.5; }
+.flow__node--api .flow__k { fill: var(--case-acc); }
+.flow__node .flow__cost { font-size: var(--fs-pill); fill: var(--muted); }
+.flow__list { display: none; }
+@media (prefers-reduced-motion: reduce) { .flow__pulse { display: none; } }
+.cut .cut__phone { width: 46%; }
+.cut figcaption { display: grid; row-gap: 4px; max-width: 52ch; }
+.cut figcaption p { margin: 0; color: var(--muted); line-height: var(--lh-body); }
+
+/* reflection: one lesson a row, the lesson on the left, what it means on the right; then the people */
+.refl { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--s-5); max-width: var(--case-col); }
+.refl li { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: var(--s-5); align-items: baseline; }
+.gallery { display: flex; gap: var(--s-3); max-width: var(--case-col); }
+.gallery figure { margin: 0; min-width: 0; flex: var(--a) 1 0; display: grid; row-gap: var(--s-3); align-content: start; }
+.gallery img, .gallery__clip { display: block; width: 100%; height: auto; aspect-ratio: var(--a); object-fit: cover; border-radius: var(--r-cover); }
+/* the promo reel, clipped so the video never shows a sliver at its edge */
+.gallery__clip { overflow: hidden; }
+.gallery__clip video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+
+/* dev only: where a visual Ian still means to make will go */
+/* the walkthrough (MooberDemo) sits in a plain plate, the same size as a screenshot; its own images keep their own look */
+.plate .md img { max-width: none; border-radius: 0; box-shadow: none; }
+.plate--todo { aspect-ratio: 3 / 1; background: none; border: 1px dashed rgba(var(--shade), 0.3); color: var(--muted); text-align: center; }
+.cs__todo { margin: var(--s-1) 0 0; padding: var(--s-1) var(--s-3); border: 1px dashed rgba(var(--shade), 0.3); border-radius: var(--r-screen); color: var(--muted); }
+
+/* desktop: the sidebar fixed on the left, the page beside it */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .cs .rail { position: fixed; left: var(--edge); top: 36px; bottom: var(--edge); width: var(--side); }
+  .cs__open { padding-top: clamp(var(--s-5), 11vh, var(--s-6)); }
+  .cs__main { margin-left: calc(var(--edge) + var(--side) + var(--s-6)); padding: 36px var(--edge) var(--s-6) 0; }
+}
+
+/* phones and narrow windows: no sections list, everything in one column */
+@media not ((min-width: 1100px) and (min-height: 640px)) {
+  .toc { display: none; }
+  .box3, .ideas, .cuts { grid-template-columns: minmax(0, 1fr); }
+  .box3--one li + li { border-left: 0; border-top: 1px solid rgba(var(--shade), 0.1); }
+  .refl li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .plate { aspect-ratio: auto; padding: var(--s-4); }
+  .cut--wide .cut__plate { aspect-ratio: auto; padding: var(--s-4); }
+  .tiers { width: 100%; }
+  .tiers li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .tiers__line { display: none; }
+  .tiers__note { justify-self: start; }
+  .flow { display: none; }
+  .flow__list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; row-gap: var(--s-1); }
+  .flow__list li { display: grid; row-gap: 2px; padding: var(--s-2) var(--s-3); border-radius: var(--r-screen); background: var(--bg); font-size: var(--fs-pill); color: var(--muted); }
+  .flow__list b { font-weight: var(--w-strong); color: var(--ink); }
+  .flow__list .is-spend b { color: var(--case-acc); }
+  .pull { font-size: var(--fs-nav); }
+  .gallery { flex-wrap: wrap; }
+  .gallery figure:first-child { flex-basis: 100%; }
+}
+@media (min-width: 640px) and (not ((min-width: 1100px) and (min-height: 640px))) {
+  .cs__main { padding-left: var(--edge); padding-right: var(--edge); }
+}

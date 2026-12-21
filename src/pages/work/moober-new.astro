@@ -1,0 +1,248 @@
+---
+// Moober on the new site (2026-12-20), a draft beside the current /work/moober.
+// Order (Ian, 2026-12-20, checked against Caleb Wu, Caitlyn Li, Jess Fong, Morris Lam): overview, problem, solution,
+// research, explorations, key decisions, impact, reflection. Patterns from Ian's references (Claire Yokota, Jess Fong, Caitlyn Li, Caleb, Bill Guo, Austin Lee,
+// Audrey Leo): the sidebar holds the name, the tabs and the sections by name (no numbers, no socials), the one being read in
+// ink; each block is a small label plus a sentence or question headline; a casual first-person voice; rejected ideas
+// with what they had going for them and why they lost; one tension line; reflections as short maxims; the team.
+// Every screen sits on Moober's own cover ground. Dev-only dashed plates mark visuals Ian still means to make.
+// Styles: src/styles/case.css. Facts: only what Ian's script says (no "seven rides"; the new search is in build).
+import { Image } from 'astro:assets';
+import Fresh from '../../layouts/Fresh.astro';
+import Rail from '../../components/Rail.astro';
+import MooberDemo from '../../components/MooberDemo.astro';
+import '../../styles/case.css';
+import cover from '../../assets/reel/moober-pastel.jpg';
+import before from '../../assets/moober/moober-search-before.png';
+import mobileTrip from '../../assets/moober/mobile-trip-la.png';
+import tierDirect from '../../assets/moober/tier-direct.png';
+import tierRoute from '../../assets/moober/tier-route.png';
+import tierNearby from '../../assets/moober/tier-nearby.png';
+import team from '../../assets/moober/team.jpeg';
+import sf from '../../assets/moober/sf.jpeg';
+import ground from '../../assets/moober/plate-ground.jpg';
+
+const dev = import.meta.env.DEV;
+const sections: [string, string][] = [['overview', 'Overview'], ['problem', 'Problem'], ['solution', 'Solution'], ['research', 'Research'], ['explorations', 'Explorations'], ['decisions', 'Key decisions'], ['impact', 'Impact'], ['reflection', 'Reflection']];
+const stats: [string, string][] = [['2,000+', 'students use Moober'], ['2,300+', 'rides completed'], ['2', 'ways to ride: carpool, or split an Uber']];
+const facts: [string, string][] = [['Role', 'Sole product designer'], ['Team', '2 PMs, 1 GD, 1 PMM, 4 SWEs'], ['Timeline', 'Spring 2026'], ['Status', 'Live, search in build']];
+const shot = { widths: [800, 1200, 1600, 2400], sizes: '(min-width: 1100px) min(50vw, 1120px), 90vw', quality: 88 };
+const phone = { widths: [300, 520, 780], sizes: '(min-width: 1100px) 190px, 28vw', quality: 88 };
+const tiers = [
+  { src: tierDirect, name: 'Direct', note: 'Free', sub: 'Matches the city', calls: 0, alt: 'A Direct result: Davis to Fresno, Friday March 8 at noon, $15, two of four seats taken.' },
+  { src: tierRoute, name: 'On your route', note: 'About 2 map calls', sub: 'Checks the driver’s route', calls: 2, spends: true, alt: 'An On your route result: Davis to Los Angeles with a stop partway along the route, $15.' },
+  { src: tierNearby, name: 'Nearby', note: 'Free', sub: 'Shows how far it ends from you', calls: 0, alt: 'A Nearby result: Davis to Clovis, $15, with a footer reading 4.2 mi from Fresno, you handle last mile.' },
+];
+// the four ideas, each with a verdict and the same three checks (more rides, no extra driver work, fits the call
+// budget) and the reason in a line. yes / no / a word for in between.
+const shifts: [string, string, string][] = [
+  ['Search', 'Rides along the way show up', 'Going to your town, passing through it, or ending nearby.'],
+  ['Empty state', 'No more dead ends', 'When nothing matches, Nearby rides and ride requests fill the page.'],
+  ['Trip page', 'You know every stop', 'The pickup, your stop and the drop-off, before you book.'],
+];
+const checks = ['More rides', 'No extra work for drivers', 'Fits the call budget'];
+const ideas = [
+  { name: 'Fixed zones', verdict: 'Scrapped', marks: ['Some', 'yes', 'yes'], why: 'Close on a map isn’t close in traffic.' },
+  { name: 'Drivers list every city', verdict: 'Scrapped', marks: ['yes', 'no', 'yes'], why: 'Asks a lot of drivers, and drivers are our supply.' },
+  { name: 'A request board', verdict: 'Shipped beside search', marks: ['no', 'yes', 'yes'], why: 'Too slow on its own to fill a search.' },
+  { name: 'Match the whole route', verdict: 'Chosen', marks: ['yes', 'yes', 'With tiers'], why: 'The only idea that costs map calls, which is why the tiers exist.' },
+];
+---
+<Fresh title="Moober, a case study by Ian Kim" description="Nearly half of Moober's rides drove empty while riders searched and saw nothing. I redesigned search to follow the whole route." noindex>
+  <div class="cs" style={`--ground: url(${ground.src}); --case-acc: #4c55e0; --case-acc-rgb: 76, 85, 224`}>
+    <!-- the sidebar: the name and tabs (to switch pages), then the sections, nothing else -->
+    <Rail current="work" bare>
+      <nav class="toc" aria-label="Sections">
+        <a class="toc__back" href="/"><span aria-hidden="true">←</span> All work</a>
+        <ol>{sections.map(([id, t]) => <li><a href={`#${id}`} data-toc>{t}</a></li>)}</ol>
+      </nav>
+    </Rail>
+
+    <main class="cs__main">
+      <!-- the opening: kept short so the cover shows on the first screen (Caleb Wu, Morris Lam, Teri Shim) -->
+      <header class="cs__open" id="top">
+        <p class="mono">Moober &middot; 2026</p>
+        <h1>Finding rides that were already there</h1>
+        <dl class="cs__facts">{facts.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}</dl>
+        <figure class="cs__cover"><Image src={cover} alt="Moober on a laptop: the redesigned search for Davis to Fresno." widths={[1200, 1600, 2400]} sizes="(min-width: 1100px) min(50vw, 1120px), 100vw" quality={90} loading="eager" fetchpriority="high" />{dev && <p class="cs__todo">Swap for a short video or gif of the new search.</p>}</figure>
+      </header>
+
+      <!-- overview: the context before anything else. What Moober is, my part, what we were after -->
+      <section class="sec" id="overview">
+        <div class="txt">
+          <p class="mono">Overview</p>
+          <h2>A rideshare for students, built by students</h2>
+          <p>Moober is UC Davis's student rideshare. Drivers post the trips they're already taking and how many seats are free, and riders search for one going their way. You can carpool or split an Uber, and you message the driver to lock in your spot.</p>
+          <p>I joined as the only product designer on a team of nine. This project was search, the way riders find a ride. The goal was easy to say and hard to hit: more rides actually completed per active user, not just more results on the page.</p>
+        </div>
+        <ul class="box3 box3--one">{stats.map(([n, t]) => <li><p class="box3__lead">{n}</p><p>{t}</p></li>)}</ul>
+      </section>
+
+      <!-- problem: the scene, then the old search coming back empty -->
+      <section class="sec" id="problem">
+        <div class="txt">
+          <p class="mono">Problem</p>
+          <h2>Riders found nothing, while seats drove away empty</h2>
+          <p>Say you need a ride to Fresno. You search and get nothing. Meanwhile a driver heading to LA goes straight through Fresno with seats to spare. The old search only matched where a ride ended, so rides passing through your town never showed up.</p>
+        </div>
+        <figure class="plate">
+          <Image src={before} alt="The old Moober search for Davis to Fresno: no rides found." {...shot} />
+          <figcaption class="cap">Davis to Fresno on the old search. Nothing, even with a ride driving through.</figcaption>
+        </figure>
+      </section>
+
+      <!-- solution: the answer, then (to make) an animation of it -->
+      <section class="sec" id="solution">
+        <div class="txt">
+          <p class="mono">Solution</p>
+          <h2>What if search followed the whole drive?</h2>
+          <p>I redesigned search to read the whole route, so rides going to your town, passing through it, or ending nearby all show up.</p>
+        </div>
+        <!-- the new search, played as a person would use it: built from Ian's recording of the live site -->
+        <figure class="plate">
+          <MooberDemo />
+          <figcaption class="cap">Davis to Fresno now: rides going there, passing through, or ending nearby, and a seat in a few clicks.</figcaption>
+        </figure>
+      </section>
+
+      <!-- research: what we did, what we found and what each finding changed, and the one question it left -->
+      <section class="sec" id="research">
+        <div class="txt">
+          <p class="mono">Research</p>
+          <h2>44% of rides drove empty. That wasn't a supply problem.</h2>
+          <p>It was a search problem. We dug through our PostHog analytics and interviewed riders, who we recruited with a gift card giveaway (still the fastest way to get college students to talk to you).</p>
+        </div>
+
+        <ul class="box3 finds">
+          <li><p class="mono">Empty seats</p><h3>Seats went empty</h3><p>44% of listed rides drove empty in April 2026.</p><p class="finds__so"><span>So</span> The goal became completed rides, not more listings.</p></li>
+          <li><p class="mono">Search</p><h3>Search hid rides</h3><p>A ride passing straight through a town never showed up when someone searched for it.</p><p class="finds__so"><span>So</span> Search reads the whole route.</p></li>
+          <li><p class="mono">First search</p><h3>One dead end was enough</h3><p>After one empty search, riders assumed the app was dead.</p><p class="finds__so"><span>So</span> Never an empty page. Nearby rides and ride requests fill it.</p></li>
+        </ul>
+        {dev && <figure class="plate plate--todo"><p>Visual to make: a research artifact. Interview notes, the PostHog chart, or a photo from a session.</p></figure>}
+
+        <p class="pull">So the question became: how might we help riders find the rides already passing through their town?</p>
+      </section>
+
+      <!-- explorations: the four ideas, what each had going for it, and why three lost -->
+      <section class="sec" id="explorations">
+        <div class="txt">
+          <p class="mono">Explorations</p>
+          <h2>Four ways to fill an empty search, and why three lost</h2>
+          <p>I judged every idea on three things: how many good rides it would surface, how much extra work it asked of drivers, and whether it fit in 3,000 map calls a day.</p>
+        </div>
+        <figure class="plate plate--ideas">
+          <ul class="ideas">{ideas.map((i) => (
+            <li class={i.verdict === 'Chosen' ? 'is-chosen' : undefined}>
+              <p class="ideas__verdict mono">{i.verdict}</p>
+              <h3>{i.name}</h3>
+              <dl>{checks.map((c, k) => <div><dt>{c}</dt><dd class={`is-${i.marks[k]}`}>{i.marks[k] === 'yes' ? '✓' : i.marks[k] === 'no' ? '✗' : i.marks[k]}</dd></div>)}</dl>
+              <p class="ideas__why">{i.why}</p>
+            </li>))}
+          </ul>
+          <figcaption class="cap">Only one idea found more rides without asking drivers for more. It was also the only one that cost calls.</figcaption>
+        </figure>
+        {dev && <figure class="plate plate--todo"><p>Visual to make (optional): a tiny sketch of each idea to sit at the top of its card.</p></figure>}
+      </section>
+
+      <!-- key decisions: the one constraint, then three calls, each with its screen -->
+      <section class="sec" id="decisions">
+        <div class="txt">
+          <p class="mono">Key decisions</p>
+          <h2>But every route check cost map calls we didn't have</h2>
+          <p>Checking whether a driver's route passes your town costs map calls, and our free tier gave us 3,000 a day, shared by every search. We found that limit early, with engineering, and it shaped every decision that followed.</p>
+        </div>
+        <!-- the three calls as cuts (Ian's reference, 2026-12-21): a plate with the screen small in the middle, a title and one line under it -->
+        <div class="cuts">
+          <!-- the technical side as a short diagram: one search splits three ways, a pulse runs each wire once per pass, and only
+               the On your route wire goes on through the map API and costs calls. Phones get the same as a short list -->
+          <figure class="cut cut--wide">
+            <div class="cut__plate">
+              <svg class="flow" viewBox="0 0 900 400" role="img" aria-label="One search for Davis to Fresno splits three ways. Direct matches the city for 0 map calls. On your route sends a route check through the map API for about 2 calls. Nearby measures distance for 0 calls.">
+                <!-- the wires: right angles with soft corners, faint; a short pulse runs each one once per pass -->
+                {[
+                  { d: 'M230 200 H286 Q300 200 300 186 V94 Q300 80 314 80 H370', c: '' },
+                  { d: 'M230 200 H370', c: ' flow__path--spend' },
+                  { d: 'M230 200 H286 Q300 200 300 214 V306 Q300 320 314 320 H370', c: '' },
+                  { d: 'M600 200 H650', c: ' flow__path--spend flow__path--api' },
+                ].map((w, i) => <>
+                  <path class={`flow__path${w.c}`} d={w.d} />
+                  <path class={`flow__pulse${w.c}`} style={`--i:${i}`} d={w.d} pathLength="100" />
+                </>)}
+                <g class="flow__node"><rect x="40" y="168" width="190" height="64" rx="10" /><text class="flow__k" x="60" y="194">Search</text><text x="60" y="216">Davis → Fresno</text></g>
+                {tiers.map((t, i) => { const y = [48, 168, 288][i]; return (
+                  <g class={`flow__node${t.spends ? ' is-spend' : ''}`}><rect x="370" y={y} width="230" height="64" rx="10" /><text class="flow__k" x="390" y={y + 26}>{t.name}</text><text x="390" y={y + 48}>{t.spends ? 'Checks the route' : i === 0 ? 'Matches the city' : 'Measures the distance'}</text>
+                    {!t.spends && <text class="flow__cost" x="580" y={y + 26} text-anchor="end">0 calls</text>}
+                  </g>); })}
+                <g class="flow__node flow__node--api"><rect x="650" y="168" width="210" height="64" rx="10" /><text class="flow__k" x="670" y="194">Map API</text><text x="670" y="216">About 2 calls, cached</text></g>
+              </svg>
+              <ol class="flow__list">{tiers.map((t) => <li class={t.spends ? 'is-spend' : undefined}><b>{t.name}</b><span>{t.spends ? 'Route check through the map API, about 2 calls' : '0 calls'}</span></li>)}</ol>
+            </div>
+            <figcaption><h3>One search, three paths, one that costs</h3><p>Our TPM cached route checks, so each one costs about 2 calls instead of 5. My job was to make sure only the results that need one ask for it.</p></figcaption>
+          </figure>
+          <figure class="cut cut--wide">
+            <div class="cut__plate"><ul class="tiers">{tiers.map((t) => (
+              <li class={t.spends ? 'is-spend' : undefined}>
+                <Image src={t.src} alt={t.alt} widths={[600, 1000, 1400]} sizes="(min-width: 1100px) 440px, 80vw" quality={88} />
+                <span class="tiers__line" aria-hidden="true"></span><p class="tiers__note"><b>{t.note}</b><span>{t.name}. {t.sub}.</span></p>
+              </li>))}
+            </ul></div>
+            <figcaption><h3>Only one tier spends map calls</h3><p>Only On your route needs a route check. Direct matches on the city and Nearby shows how far a ride ends from you, so both are free.</p></figcaption>
+          </figure>
+          <figure class="cut">
+            <div class="cut__plate"><img src="/media/moober-toggle.gif" width="1438" height="820" alt="Posting a carpool: the toggle for pickups along the way and the maximum detour." loading="lazy" decoding="async" /></div>
+            <figcaption><h3>Drivers decide how far they'll go</h3><p>It's their time, so it's their call. They opt in and pick a 5, 15 or 30 minute detour, and riders never have to negotiate.</p></figcaption>
+          </figure>
+          <figure class="cut">
+            <div class="cut__plate"><Image class="cut__phone" src={mobileTrip} alt="A Davis to Los Angeles trip on a phone, with the rider's stop in Fresno along the way." {...phone} /></div>
+            <figcaption><h3>No surprises after booking</h3><p>Riding with someone headed elsewhere takes trust, so the trip page shows the pickup, your stop and the drop-off before you book.</p></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- impact: honest, since the new search is still in build: what changes for riders and drivers, then what we'll watch -->
+      <section class="sec" id="impact">
+        <div class="txt">
+          <p class="mono">Impact</p>
+          <h2>Less “no results”, more rides that were already there</h2>
+          <p>The new search is in build, so I don't have numbers yet. Here's what changes on day one.</p>
+        </div>
+        <ul class="box3">{shifts.map(([k, h, t]) => <li><p class="mono">{k}</p><h3>{h}</h3><p>{t}</p></li>)}</ul>
+        <p class="note">Once it's live, I'll be watching rides completed per active user, and how many searches turn into a booking.</p>
+      </section>
+
+      <!-- reflection: three short maxims, then the people -->
+      <section class="sec" id="reflection">
+        <div class="txt">
+          <p class="mono">Reflection</p>
+          <h2>What I'm taking with me</h2>
+        </div>
+        <ul class="refl">
+          <li><h3>Bring engineering in before the pixels.</h3><p>Talking with our PMs and four engineers early is how we found the map call limit before I designed around something we couldn't afford. Our TPM's caching and my tiers ended up being one answer, not two.</p></li>
+          <li><h3>Constraints are design material.</h3><p>The call limit could have been a wall. Finding it early is the whole reason the tiers exist.</p></li>
+          <li><h3>Show the distance. Don't hide it.</h3><p>Telling riders exactly how far a Nearby ride ends from them lets them decide, instead of feeling tricked later.</p></li>
+        </ul>
+        <div class="gallery">
+          <figure style="--a: 1.5"><Image src={team} alt="The Moober team, ten students standing arm in arm on a tree-lined path." widths={[600, 1000, 1400]} sizes="(min-width: 1100px) 430px, 100vw" /><figcaption class="cap">The Moober team</figcaption></figure>
+          <figure style="--a: 0.75"><Image src={sf} alt="A team trip to San Francisco: Moober written in the sand on a beach." widths={[400, 700, 1000]} sizes="(min-width: 1100px) 215px, 50vw" /><figcaption class="cap">We wrote it in the sand, obviously</figcaption></figure>
+          <figure style="--a: 0.5625"><div class="gallery__clip"><video src="/media/moober-reel.mp4#t=0.5" width="720" height="1280" muted loop playsinline preload="metadata" data-autoplay aria-label="The team's promo reel"></video></div><figcaption class="cap">Our promo reel</figcaption></figure>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</Fresh>
+
+<script>
+  // the section being read is marked in the sidebar: the last one whose top has passed 40% of the window
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const secs = links.map((a) => document.getElementById(a.hash.slice(1))!);
+  const mark = () => {
+    let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.4) k = i; });
+    links.forEach((a, i) => a.toggleAttribute('aria-current', i === k));
+  };
+  addEventListener('scroll', mark, { passive: true }); mark();
+
+  // the promo reel plays only while it's on screen
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: 0.3 });
+  document.querySelectorAll('video[data-autoplay]').forEach((v) => io.observe(v));
+</script>
