@@ -1,0 +1,222 @@
+---
+// Buzzit key decisions as live close-ups of the shipped app (reworked 2026-12-21 after Ian's notes: each shows just
+// the piece itself, nothing around it). Sizes, colours and icons follow his Figma file (NEW BUZZIT DESIGNS); what the
+// frames didn't settle comes from his Buzzit v4 prototype. A finger dot taps, like the Solution walkthrough (BzFlow).
+//   request:   the Request card from Home on its own (Nora's used mini fridge, from the prototype). The finger taps
+//              "I need this too", the count goes 2 → 3, then it untaps. Repeats.
+//   tabs:      the tab bar on its own; the second tab changes Hives → Asks → Saved. Repeats.
+//   questions: the final flow. The seller opens "Ask the buyer something" and types the question; on the buyer's
+//              Request to book it shows as "Mia asks", and they answer. Repeats.
+// Plays only while on screen; reduced motion shows the end state.
+interface Props { kind: 'request' | 'tabs' | 'questions' }
+const { kind } = Astro.props;
+const P = '/buzzit-demo/';
+const label = {
+  request: 'A request on Home: Nora is looking for a used mini fridge, up to $30, in Cuarto, this week. Tapping I need this too takes the count from 2 to 3.',
+  tabs: 'The Buzzit tab bar. The second tab changes from Hives, to Asks, to Saved.',
+  questions: 'The seller opens Ask the buyer something and writes: Which length, short, medium or long? On the buyer’s Request to book it shows as Mia asks, and the buyer answers: Long, please!',
+}[kind];
+---
+<div class={`bz bz--${kind}`} data-bz={kind} role="img" aria-label={label}>
+  <div class="bz__fit" data-fit>
+    {kind === 'request' && (
+      <div class="bz__req">
+        <div class="bz__req-top">
+          <div class="bz__req-main">
+            <p class="bz__who"><img class="bz__face" src={`${P}nora.jpg`} alt="" />Nora is looking for<img src={`${P}dot.svg`} alt="" width="2" height="2" />3d ago</p>
+            <p class="bz__title">Used mini fridge</p>
+            <p class="bz__meta">Up to $30<img src={`${P}dot.svg`} alt="" width="2" height="2" />Cuarto<img src={`${P}dot.svg`} alt="" width="2" height="2" />This week</p>
+          </div>
+          <img class="bz__thumb" src={`${P}req-fridge.jpg`} alt="" />
+        </div>
+        <i class="bz__line"></i>
+        <div class="bz__req-foot">
+          <span class="bz__need" data-tap><img class="bz__plus" src={`${P}need-plus.svg`} alt="" width="14" height="14" /><svg class="bz__tick" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" /></svg>I need this too <b data-count>2</b></span>
+          <span class="bz__sec">No replies yet</span>
+        </div>
+      </div>
+    )}
+
+    {kind === 'tabs' && (
+      <nav class="bz__bar">
+        <span class="is-on"><img src={`${P}house.svg`} alt="" width="24" height="24" />Home</span>
+        <span class="bz__slot" data-slot-box>
+          <span data-slot="0"><i class="bz__ico" style={`--m:url(${P}tab-hex.png)`}></i>Hives</span>
+          <span data-slot="1"><i class="bz__ico" style={`--m:url(${P}tab-hand.png)`}></i>Asks</span>
+          <span data-slot="2"><img src={`${P}saved.svg`} alt="" width="24" height="24" />Saved</span>
+        </span>
+        <b class="bz__fab"><img src={`${P}plus.svg`} alt="" width="22" height="22" /></b>
+        <span><img src={`${P}inbox.svg`} alt="" width="24" height="24" />Inbox</span>
+        <span><img class="bz__me" src={`${P}you.jpg`} alt="" />You</span>
+      </nav>
+    )}
+
+    {kind === 'questions' && (
+      <div class="bz__qs">
+        <div class="bz__panel">
+          <div class="bz__ask" data-ask>
+            <p class="bz__ask-top"><span><b>Ask the buyer something</b><span>Optional</span></span><img class="bz__x" src={`${P}ask-plus.svg`} alt="" width="16" height="16" /></p>
+            <div class="bz__open"><div><p class="bz__field" data-sq><b data-val></b><i class="bz__caret"></i></p></div></div>
+          </div>
+          <p class="bz__hint">You'll arrange the meetup by message once someone orders</p>
+        </div>
+        <div class="bz__panel bz__panel--buyer" data-buyer>
+          <p class="bz__eyebrow">Mia asks</p>
+          <p class="bz__q" data-bq></p>
+          <p class="bz__field bz__field--tall" data-ba><em>Your answer...</em><b data-val></b><i class="bz__caret"></i></p>
+        </div>
+      </div>
+    )}
+    {kind !== 'tabs' && <span class="bz__touch" data-touch></span>}
+  </div>
+</div>
+
+<style>
+  .bz { --a: #336677; --a-deep: #26505e; --a-soft: #edf2f4; --ink: #222; --sec: #6a665f; --mut: #757068; --line: #e8e6e1; --line2: #dad7d1;
+    --sh-card: 0 6px 16px -6px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.04); --disp: Newsreader, Georgia, serif; --ease: cubic-bezier(0.45, 0, 0.15, 1);
+    width: 100%; min-width: 0; display: grid; justify-items: center; }
+  .bz__fit { position: relative; zoom: var(--k, 1); font-family: 'Hanken Grotesk', var(--sans); color: #000; -webkit-font-smoothing: antialiased; }
+  .bz p { margin: 0; }
+  .bz img { display: block; max-width: none; border-radius: 0; box-shadow: none; }
+  .bz svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* request: Figma's Request Card, 361 wide */
+  .bz__req { width: 361px; display: grid; row-gap: 12px; padding: 16px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; box-shadow: var(--sh-card); box-sizing: border-box; }
+  .bz__req-top { display: flex; align-items: flex-start; gap: 12px; }
+  .bz__req-main { flex: 1; display: grid; row-gap: 8px; }
+  .bz__who, .bz__meta { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; color: var(--sec); }
+  .bz .bz__face { width: 20px; height: 20px; border-radius: 50%; }
+  .bz__title { font-family: var(--disp); font-size: 19px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; color: #000; }
+  .bz .bz__thumb { width: 84px; height: 84px; flex: none; border-radius: 12px; object-fit: cover; }
+  .bz__line { display: block; height: 1px; background: var(--line); }
+  .bz__req-foot { display: flex; align-items: center; justify-content: space-between; }
+  .bz__need { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); box-sizing: border-box; transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.2s var(--ease); }
+  .bz__need b { font-weight: 400; color: var(--sec); transition: color 0.3s ease; }
+  .bz__need > img, .bz__tick { width: 14px; height: 14px; }
+  .bz .bz__tick { display: none; stroke-width: 1.6; }
+  .is-on .bz__need { border-color: var(--a); background: var(--a-soft); color: var(--a-deep); }
+  .is-on .bz__need b { color: var(--a-deep); }
+  .bz .is-on .bz__plus { display: none; } .bz .is-on .bz__tick { display: block; }
+  .bz__sec { font-size: 13px; line-height: 20px; color: var(--sec); }
+
+  /* tabs: Figma's tab bar, 393 wide, without the home-indicator space */
+  .bz__bar { width: 393px; height: 72px; display: flex; align-items: center; border-radius: 20px; background: #fff; box-shadow: var(--sh-card); }
+  .bz__bar > * { flex: 1; }
+  .bz__bar span { display: flex; flex-direction: column; align-items: center; font-size: 11px; line-height: 15px; font-weight: 500; letter-spacing: 0.03em; color: var(--mut); }
+  .bz__bar span.is-on { font-weight: 600; color: var(--a); }
+  .bz__bar svg { width: 24px; height: 24px; stroke-width: 1.5; }
+  /* Hives and Asks: the prototype's own Phosphor glyphs (hexagon, hand), drawn as masks so they take the tab's colour */
+  .bz__ico { width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .bz .bz__me { width: 26px; height: 26px; border: 1px solid rgba(218, 215, 209, 0.75); border-radius: 50%; object-fit: cover; box-sizing: border-box; }
+  .bz__fab { display: flex; justify-content: center; }
+  .bz .bz__fab img { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--a); }
+  .bz__bar .bz__slot { display: grid; position: relative; }
+  .bz__slot > span { grid-area: 1 / 1; position: relative; opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease, transform 0.6s var(--ease); }
+  .bz__slot > span.is-on { opacity: 1; transform: none; color: var(--a); font-weight: 600; }
+  .bz__slot > span.is-gone { transform: translateY(-12px); }
+  .bz__slot::before { content: ''; position: absolute; inset: -8px 4px; border-radius: 12px; background: var(--a-soft); opacity: 0; transition: opacity 0.6s ease; }
+  .bz__slot.is-flash::before { opacity: 1; }
+
+  /* questions: the seller's field (Review & publish) and the buyer's answer (Request to book), side by side */
+  .bz__qs { display: grid; grid-template-columns: repeat(2, 340px); gap: 24px; }
+  .is-stack .bz__qs { grid-template-columns: 320px; gap: 16px; }
+  .bz__panel { display: grid; align-content: start; row-gap: 12px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: var(--sh-card); }
+  .bz__panel--buyer { row-gap: 4px; opacity: 0.45; transition: opacity 0.5s ease; }
+  .bz__panel--buyer.is-live { opacity: 1; }
+  .bz__ask { padding: 14px 16px; border: 1px solid var(--line2); border-radius: 12px; transition: border-color 0.3s ease; }
+  .bz__ask-top { display: flex; align-items: center; justify-content: space-between; }
+  .bz__ask-top > span { display: grid; row-gap: 2px; }
+  .bz__ask-top b { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--a); }
+  .bz__ask-top > span > span { font-size: 13px; line-height: 20px; color: var(--sec); }
+  .bz__x { transition: transform 0.4s var(--ease); }
+  .is-asking .bz__ask { border-color: var(--a); }
+  .is-asking .bz__x { transform: rotate(45deg); }
+  .bz__open { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease); }
+  .bz__open > div { overflow: hidden; }
+  .is-asking .bz__open { grid-template-rows: 1fr; }
+  .bz__hint { font-size: 13px; line-height: 20px; color: var(--sec); }
+  .bz__eyebrow { font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+  .bz__q { min-height: 40px; font-size: 15px; line-height: 20px; font-weight: 600; transition: opacity 0.4s ease; }
+  .bz__field { margin-top: 12px; min-height: 46px; padding: 12px 16px; border: 1px solid var(--line2); border-radius: 12px; font-size: 15px; line-height: 22px; color: var(--ink); box-sizing: border-box; transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .bz .bz__field--tall { min-height: 88px; margin-top: 4px; }
+  .bz__field em { font-style: normal; color: var(--mut); }
+  .bz__field b { font-weight: 400; }
+  .bz__field:has(b:not(:empty)) em, .bz__field.is-typing em { display: none; }
+  .bz__caret { display: none; width: 1.5px; height: 18px; margin-left: 1px; vertical-align: -3px; background: var(--a); animation: bz-blink 1s steps(1) infinite; }
+  .bz__field.is-typing { border-color: var(--a); box-shadow: 0 0 0 3px var(--a-soft); }
+  .bz__field.is-typing .bz__caret { display: inline-block; }
+  @keyframes bz-blink { 50% { opacity: 0; } }
+
+  /* the finger: the same soft dot as the Solution walkthrough */
+  .bz__touch { position: absolute; z-index: 2; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(30, 30, 32, 0.22); border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); opacity: 0; pointer-events: none; box-sizing: border-box;
+    transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, 1)); transition: transform var(--t, 0.7s) var(--ease), opacity 0.35s ease; }
+  .bz__touch.is-on { opacity: 1; }
+  .bz__touch.is-down { --s: 0.8; background: rgba(30, 30, 32, 0.34); transition: transform 0.14s ease, opacity 0.35s ease; }
+  .is-press { transform: scale(0.96); }
+  @media (prefers-reduced-motion: reduce) { .bz *, .bz *::before { transition: none !important; animation: none !important; } }
+</style>
+
+<script>
+  const Q = 'Which length — short, medium or long?', A = 'Long, please!';
+  const NATIVE: Record<string, number> = { request: 361, tabs: 393, questions: 704 };
+  const MAX: Record<string, number> = { request: 1.5, tabs: 1.5, questions: 1.15 };
+  document.querySelectorAll<HTMLElement>('[data-bz]').forEach((bz) => {
+    const kind = bz.dataset.bz!, box = bz.querySelector<HTMLElement>('[data-fit]')!, touch = bz.querySelector<HTMLElement>('[data-touch]');
+    // on a phone the two question panels stack, so they stay readable
+    const fit = () => { const stack = kind === 'questions' && bz.clientWidth < 520; bz.classList.toggle('is-stack', stack); box.style.setProperty('--k', String(Math.min(MAX[kind], bz.clientWidth / (stack ? 320 : NATIVE[kind])))); };
+    fit(); new ResizeObserver(fit).observe(bz);
+    let run = 0;
+    const wait = (ms: number, id: number) => new Promise<void>((ok, no) => setTimeout(() => (id === run ? ok() : no()), ms));
+    // centre of an element in the box's own (unzoomed) pixels
+    const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(), c = box.getBoundingClientRect(), k = c.width / box.offsetWidth; return { x: (r.left - c.left + r.width / 2) / k, y: (r.top - c.top + r.height / 2) / k }; };
+    const tapAt = async (el: HTMLElement, id: number, dx = 0) => {
+      if (!touch) return; const p = mid(el);
+      touch.style.setProperty('--t', '0s'); touch.style.setProperty('--x', `${p.x + dx + 36}px`); touch.style.setProperty('--y', `${p.y + 44}px`); await wait(40, id);
+      touch.style.setProperty('--t', '650ms'); touch.style.setProperty('--x', `${p.x + dx}px`); touch.style.setProperty('--y', `${p.y}px`); touch.classList.add('is-on'); await wait(720, id);
+      touch.classList.add('is-down'); el.classList.add('is-press'); await wait(160, id); touch.classList.remove('is-down'); el.classList.remove('is-press'); await wait(140, id);
+      touch.classList.remove('is-on');
+    };
+    const type = async (el: HTMLElement, text: string, id: number, speed: number) => {
+      const v = el.querySelector('[data-val]')!; v.textContent = '';
+      for (const c of text) { v.textContent += c; await wait(speed + (c === ' ' ? 35 : 0) + (Math.random() * 30 - 15), id); }
+    };
+
+    let play: (id: number) => Promise<void>, end: () => void;
+    if (kind === 'request') {
+      const tap = bz.querySelector<HTMLElement>('[data-tap]')!, count = bz.querySelector<HTMLElement>('[data-count]')!, card = bz.querySelector<HTMLElement>('.bz__req')!;
+      const set = (on: boolean) => { card.classList.toggle('is-on', on); count.textContent = on ? '3' : '2'; };
+      end = () => set(true);
+      play = async (id) => {
+        set(false); await wait(1200, id);
+        await tapAt(tap, id, 24); set(true); await wait(3200, id);
+        await tapAt(tap, id, 24); set(false); await wait(1400, id);
+        return play(id);
+      };
+    } else if (kind === 'tabs') {
+      const slots = [...bz.querySelectorAll<HTMLElement>('[data-slot]')], slot = bz.querySelector<HTMLElement>('[data-slot-box]')!;
+      const show = (i: number) => slots.forEach((s, j) => { s.classList.toggle('is-on', j === i); s.classList.toggle('is-gone', j < i || (i === 0 && j === 2)); });
+      end = () => show(2);
+      play = async (id) => {
+        for (let i = 0; i < 3; i++) { slot.classList.add('is-flash'); show(i); await wait(800, id); slot.classList.remove('is-flash'); await wait(i === 2 ? 3000 : 1800, id); }
+        return play(id);
+      };
+    } else {
+      const ask = bz.querySelector<HTMLElement>('[data-ask]')!, sq = bz.querySelector<HTMLElement>('[data-sq]')!, bq = bz.querySelector<HTMLElement>('[data-bq]')!, ba = bz.querySelector<HTMLElement>('[data-ba]')!, buyer = bz.querySelector<HTMLElement>('[data-buyer]')!;
+      const val = (el: HTMLElement) => el.querySelector('[data-val]')!;
+      const clear = () => { bz.classList.remove('is-asking'); buyer.classList.remove('is-live'); val(sq).textContent = ''; bq.textContent = ''; val(ba).textContent = ''; };
+      end = () => { bz.classList.add('is-asking'); buyer.classList.add('is-live'); val(sq).textContent = Q; bq.textContent = Q; val(ba).textContent = A; };
+      play = async (id) => {
+        clear(); await wait(1200, id);
+        await tapAt(ask.querySelector<HTMLElement>('.bz__x')!, id); bz.classList.add('is-asking'); await wait(650, id);
+        sq.classList.add('is-typing'); await type(sq, Q, id, 55); sq.classList.remove('is-typing'); await wait(700, id);
+        buyer.classList.add('is-live'); bq.textContent = Q; await wait(900, id);
+        await tapAt(ba, id); ba.classList.add('is-typing'); await wait(200, id); await type(ba, A, id, 75); ba.classList.remove('is-typing');
+        await wait(3400, id);
+        return play(id);
+      };
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { end(); return; }
+    let seen = false;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; if (seen) { const id = ++run; play(id).catch(() => {}); } else run++; }, { threshold: 0.4 }).observe(bz);
+  });
+</script>

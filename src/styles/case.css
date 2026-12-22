@@ -11,12 +11,17 @@
      Text groups sit in soft grey boxes (radius --r-screen, 8px apart). Cards on a plate are white.
    - rhythm: --s-7 between sections, --s-5 between blocks inside one, --s-3 from a visual to its caption. */
 
+/* Buzzit's own type, only for the live app rebuilds (BzFlow, BzDemo); downloaded from Google Fonts with Ian's OK, 2026-12-21 */
+@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/HankenGrotesk-Variable.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('/fonts/Newsreader-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
 .cs__open, .sec, .plate { grid-template-columns: minmax(0, 1fr); }
 .cs__main { min-width: 0; padding: var(--s-5) var(--edge-s) var(--s-6); }
 .cs h1, .cs h2, .cs h3 { margin: 0; font-weight: var(--w-strong); color: var(--ink); }
 .cs h1 { font-size: var(--fs-title); line-height: 1.25; }
 .cs h2, .cs h3 { font-size: var(--fs-nav); line-height: 1.35; }
-.txt { max-width: var(--measure); display: grid; row-gap: var(--s-1); }
+.txt, .note { max-width: var(--measure); }
+.txt { display: grid; row-gap: var(--s-1); }
 .txt p:not(.mono), .refl p, .note { margin: 0; color: var(--text); line-height: var(--lh-body); }
 .txt .mono { margin-bottom: var(--s-1); }
 .cap { color: var(--muted); }
@@ -50,6 +55,9 @@
 .plate img, .plate video { display: block; max-width: 100%; height: auto; border-radius: var(--r-screen); box-shadow: var(--shadow-screen); }
 .plate > .cap { position: absolute; left: 0; right: 0; top: calc(100% + var(--s-3)); }
 .plate:has(> .cap) { overflow: visible; margin-bottom: var(--s-4); }
+.plate.plate--flow { aspect-ratio: 3 / 2; padding: 0; }
+.plate--flow > .bf { border-radius: inherit; }
+@media (max-width: 700px) { .plate.plate--flow { aspect-ratio: 9 / 10; } }
 
 /* soft boxes: overview numbers, research findings, impact points. Grey, 8px apart, a small blue label on top */
 .box3 { list-style: none; margin: 0; padding: 0; max-width: var(--case-col); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
@@ -61,6 +69,8 @@
 .box3--one { gap: 0; border-radius: var(--r-screen); background: rgba(var(--shade), 0.04); }
 .box3--one li { background: none; border-radius: 0; }
 .box3--one li + li { border-left: 1px solid rgba(var(--shade), 0.1); }
+/* two across, for findings that come in fours (Buzzit's testing) */
+.box3--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* the findings: what each changed, lined up at the bottom */
 .finds li { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
 .finds p.finds__so { padding-top: var(--s-3); color: var(--ink); }
@@ -81,6 +91,13 @@
 .ideas dd { margin: 0; color: var(--ink); white-space: nowrap; }
 .ideas dd.is-no { color: var(--dim); }
 .ideas__why { margin: 0; color: var(--text); line-height: var(--lh-body); }
+.ideas--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.borrow { margin: var(--s-1) 0 0; display: grid; row-gap: var(--s-2); }
+.ideas .borrow div { display: grid; justify-content: stretch; gap: 0; row-gap: 2px; padding-top: var(--s-2); border-top: 1px solid rgba(var(--shade), 0.1); }
+.ideas .borrow dt { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--case-acc); }
+.ideas .borrow div + div dt { color: var(--dim); }
+.ideas .borrow dd { white-space: normal; margin: 0; color: var(--ink); line-height: var(--lh-body); }
+.ideas__why b { font-weight: var(--w-strong); color: var(--ink); }
 
 /* key decisions as cuts (Ian's reference): a plate with the screen small and centred, a title and a line under it.
    One wide on top, two side by side under it */
@@ -111,7 +128,7 @@
 /* wires: faint solid lines; the pulse is a short bright stretch of the same line, run once per 4.8s pass, top to bottom,
    the route check carrying on into the map API */
 .flow__path { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 1.5; }
-.flow__path--spend { stroke: rgba(76, 85, 224, 0.35); }
+.flow__path--spend { stroke: rgba(var(--case-acc-rgb), 0.35); }
 .flow__pulse { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 200; stroke-dashoffset: 14; opacity: 0;
   animation: flow-pulse 4.8s cubic-bezier(0.45, 0, 0.25, 1) infinite; animation-delay: calc(var(--i) * 0.18s); }
 .flow__pulse.flow__path--spend { stroke: var(--case-acc); }
@@ -129,7 +146,7 @@
 @media (prefers-reduced-motion: reduce) { .flow__pulse { display: none; } }
 .cut .cut__phone { width: 46%; }
 /* close-ups of one module, live (DetourDemo, StopsDemo): less padding so the UI reads */
-.cut__plate--ui { padding: 9%; }
+.cut__plate--ui { padding: 9%; grid-template-columns: minmax(0, 1fr); }  /* the live close-up sizes itself to the plate, not the other way round */
 .cut figcaption { display: grid; row-gap: 4px; max-width: 52ch; }
 .cut figcaption p { margin: 0; color: var(--muted); line-height: var(--lh-body); }
 
@@ -142,6 +159,66 @@
 /* the promo reel, clipped so the video never shows a sliver at its edge */
 .gallery__clip { overflow: hidden; }
 .gallery__clip video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+
+/* phone screens in a row on a plate (Buzzit): two or three across, each with a white pill naming it */
+.phones { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; justify-content: center; gap: 6%; }
+.phones li { flex: 0 1 26%; min-width: 0; display: grid; justify-items: center; align-content: start; row-gap: var(--s-3); }
+.phones img { width: 100%; aspect-ratio: 786 / 1704; object-fit: cover; object-position: top; border-radius: var(--r-cover); }
+.phones span { padding: 4px var(--s-2); border-radius: var(--r-full); background: var(--pill); box-shadow: var(--shadow-pill); font-size: var(--fs-pill); color: var(--muted); }
+.phones .is-final span { color: var(--case-acc); }
+.cut .phones li { flex-basis: 24%; }
+/* a document (a spec) on a plate: room on every side */
+.cut--wide .cut__plate--doc { padding: 7% 9%; }
+
+/* phone recordings in the same row: clipped to the phone's own corners */
+.phones video { display: block; width: 100%; height: auto; aspect-ratio: 600 / 1306; border-radius: 9% / 4.1%; box-shadow: var(--shadow-screen); }
+.phones--video li { flex-basis: 30%; }
+
+/* a finding beside the screen it's about: the screen small on a square of ground, the finding in a grey box */
+.pairs { list-style: none; margin: 0; padding: 0; max-width: var(--case-col); display: grid; row-gap: var(--s-3); }
+.pairs > li { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-1); }
+.pairs__shot { overflow: hidden; border-radius: var(--r-cover); background: var(--ground) center / cover; display: grid; place-items: center; padding: 9% 0; }
+.pairs__shot img { width: 46%; height: auto; border-radius: var(--r-cover); box-shadow: var(--shadow-screen); }
+.pairs > li:nth-child(even) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+.pairs > li:nth-child(even) .pairs__shot { order: 2; background-position: right bottom; }
+.pairs__txt { display: grid; row-gap: 4px; align-content: center; padding: var(--s-5); border-radius: var(--r-screen); background: rgba(var(--shade), 0.04); }
+.pairs__txt .mono { margin: 0 0 var(--s-2); color: var(--case-acc); }
+.pairs__txt p:not(.mono) { margin: 0; color: var(--muted); line-height: var(--lh-body); }
+.pairs__txt p.finds__so { padding-top: var(--s-3); color: var(--ink); }
+
+/* competitive analysis: the apps as columns (logo and name), what students needed as rows, Buzzit last in the accent.
+   A yes is a soft green cell with a tick; a no is a quiet grey cell */
+.plate--matrix { aspect-ratio: auto; padding: 5% 3%; display: block; }
+.matrix__scroll { width: 100%; overflow-x: auto; }
+.matrix { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; font-size: var(--fs-pill); }
+.matrix th, .matrix td { padding: 0; font-weight: 400; }
+.matrix thead th:first-child, .matrix tbody th { width: 30%; }
+.matrix tbody th { padding-right: var(--s-2); text-align: left; color: var(--ink); line-height: 1.3; }
+.matrix__logo { height: 76px; padding: 0 var(--s-2); display: grid; place-items: center; align-content: center; row-gap: 8px; border-radius: var(--r-screen); background: var(--bg); box-shadow: var(--shadow-pill); color: var(--ink); text-align: center; line-height: 1.2; }
+.plate .matrix__logo img { width: auto; height: 26px; max-width: 100%; border-radius: 0; box-shadow: none; }
+.plate .matrix__logo.is-mark img { height: auto; width: 72%; max-height: 24px; }
+.matrix td { height: 48px; border-radius: var(--r-screen); text-align: center; font-size: var(--fs); }
+.matrix td { background: rgba(255, 255, 255, 0.55); color: var(--dim); }
+.matrix td.is-yes { background: rgba(var(--case-acc-rgb), 0.18); color: var(--case-acc); }
+
+/* the hand-off from one section to the next */
+.bridge { max-width: var(--measure); margin: 0; color: var(--ink); line-height: var(--lh-body); }
+/* live close-ups on a wide plate keep their own size */
+.cut--wide .cut__plate--ui { padding: 0; aspect-ratio: 16 / 9; }  /* fixed, so the plate holds still while the field opens */
+.cut--wide .cut__plate--ui > * { width: 80%; }
+
+/* the booking diagram: two rows of the flow's white nodes. Before loops back on itself; after runs straight to done */
+.flow__node--off rect { fill: rgba(255, 255, 255, 0.55); stroke: rgba(var(--shade), 0.35); stroke-dasharray: 4 4; }
+.flow__node--off text { fill: var(--muted); }
+.flow__node--off .flow__k { fill: var(--muted); }
+.flow__node--done rect { stroke: var(--case-acc); stroke-width: 1.5; }
+.flow__node--done .flow__k { fill: var(--case-acc); }
+.flow__tag rect { fill: var(--pill); }
+.flow__tag text { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: var(--track-label); fill: var(--muted); }
+.flow__path--off { stroke: rgba(var(--shade), 0.35); stroke-dasharray: 4 4; }
+.flow__loop { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 10 90; animation: flow-loop 2.6s linear infinite; }
+@keyframes flow-loop { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: reduce) { .flow__loop { display: none; } }
 
 /* dev only: where a visual Ian still means to make will go */
 /* the walkthrough (MooberDemo) sits in a plain plate, the same size as a screenshot; its own images keep their own look */
@@ -174,6 +251,23 @@
   .flow__list b { font-weight: var(--w-strong); color: var(--ink); }
   .flow__list .is-spend b { color: var(--case-acc); }
   .pull { font-size: var(--fs-nav); }
+  .phones { gap: var(--s-2); }
+  .phones li, .cut .phones li { flex-basis: 33%; }
+  .pairs > li, .pairs > li:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+  .pairs > li:nth-child(even) .pairs__shot { order: 0; }
+  .pairs__txt { padding: var(--s-4); }
+  .plate--matrix { padding: var(--s-3) var(--s-1); }
+  .matrix { border-spacing: 4px; font-size: var(--fs-label); }
+  .matrix thead th:first-child, .matrix tbody th { width: 34%; }
+  .matrix__logo { height: 48px; padding: 0 4px; }
+  .matrix__logo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .plate .matrix__logo img { height: 22px; }
+  .plate .matrix__logo.is-mark img { width: 90%; }
+  .matrix td { height: 40px; font-size: var(--fs-pill); }
+  .cut--wide .cut__plate--ui { aspect-ratio: auto; min-height: 460px; padding: var(--s-4); }
+  .cut--wide .cut__plate--ui > * { width: 100%; }
+  .plate:has(.phones--video) { aspect-ratio: auto; padding: var(--s-5) var(--s-4) var(--s-4); }
+  .phones--video li { flex-basis: 44%; }
   .gallery { flex-wrap: wrap; }
   .gallery figure:first-child { flex-basis: 100%; }
 }
