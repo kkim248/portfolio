@@ -1,29 +1,14 @@
 /* Page transitions: the browser's own cross-page View Transitions. It snapshots the old page and the new one and
-   animates between them, so nothing runs while the pages are live. Chrome, Edge and Safari animate; other browsers
-   just load the page. Every page change is a quiet fade; opening a case study from its cover, the cover grows into
-   the case study's hero (the homepage names the clicked cover as you leave: the pageswap script in Fresh.astro). */
-
-/* the opt-in (@view-transition) is inline in Fresh.astro's <head>: Chrome ignores it in the built, linked stylesheet */
+   fades between them, so nothing runs while the pages are live. Chrome, Edge and Safari animate; other browsers just
+   load the page. The opt-in (@view-transition) is inline in Fresh.astro's <head>: Chrome ignores it in the built,
+   linked stylesheet. */
 
 /* the page: the old one fades out as the new one fades in rising a few pixels, overlapping so it never dips to white */
 ::view-transition-old(root) { animation: vt-fade-out 0.35s ease both; }
 ::view-transition-new(root) { animation: vt-rise-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both; }
 
-/* the cover: the clicked cover and the case study's hero share a name, so the browser moves one into the other.
-   The homepage's picture rides on top and fades into the hero's only at the end, so the cover is never blank even if
-   the hero image is still loading. Both are cropped like a cover, with the cover's round corners */
-.cs__cover img { view-transition-name: vt-cover; }
-::view-transition-group(vt-cover) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1); }
-::view-transition-image-pair(vt-cover) { border-radius: var(--r-cover); overflow: hidden; }
-::view-transition-old(vt-cover), ::view-transition-new(vt-cover) { width: 100%; height: 100%; object-fit: cover; }
-::view-transition-old(vt-cover) { animation: vt-fade-out 0.3s ease 0.5s both; }
-::view-transition-new(vt-cover) { animation: none; }
-
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-rise-in { from { opacity: 0; transform: translateY(12px); } }
-
-/* the cover that moves shows its own picture, not the warp layer's (see Fresh.astro, warp.js) */
-.card__media.is-gl[data-vt-lift] > * { visibility: visible; }
 
 /* the name and tabs, the same on every page: held still on desktop, where they sit in the same place, so they don't
    show twice while one page fades into the next */
