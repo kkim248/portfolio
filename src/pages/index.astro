@@ -25,7 +25,7 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
 
     <!-- margin characters, after Ian's own margin doodle (2026-12-22): hidden, they peek in every so often and panic when the reel spins fast -->
     <div class="pk-layer" data-peek-layer aria-hidden="true">
-      {doodles.map((f) => <i class="pk" data-pk><svg data-friend={f}></svg></i>)}
+      {doodles.map((f) => <i class="pk" data-pk><svg data-friend={f} data-fill="1"></svg></i>)}
     </div>
 
     <h2 class="sr">Work</h2>
@@ -83,5 +83,5 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
   fillBtn?.addEventListener('click', () => { const on = fillBtn.getAttribute('aria-pressed') !== 'true'; setFill(on); remember('fill', on ? '1' : '0'); });
   document.querySelector('[data-dev-peek]')?.addEventListener('click', () => peekNow());
   setDd(q.get('doodle') === 'off' ? 'off' : 'on');
-  if (q.get('fill') === '1') setFill(true);
+  setFill(q.get('fill') !== '0');   // the gradient is on by default; ?fill=0 tries ink only
 </script>
