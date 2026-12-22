@@ -7,6 +7,8 @@ import Fresh from '../layouts/Fresh.astro';
 import Rail from '../components/Rail.astro';
 import { reel } from '../data/reel';
 
+// margin characters (src/scripts/doodles.js): hidden off screen, they peek in now and then
+const doodles = ['square', 'blob', 'bean'];
 const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({ ...p, copy: true }))];
 ---
 <Fresh>
@@ -20,6 +22,11 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
       <p>I'm a product designer and a senior at UC Davis, and the only designer on two live student apps.</p>
       <p>I came to design through drawing, and I still fill the margins with little faces. One of them lives down below.</p>
     </Rail>
+
+    <!-- margin characters, after Ian's own margin doodle (2026-12-22): hidden, they peek in every so often and panic when the reel spins fast -->
+    <div class="pk-layer" data-peek-layer aria-hidden="true">
+      {doodles.map((f) => <i class="pk" data-pk><svg data-friend={f}></svg></i>)}
+    </div>
 
     <h2 class="sr">Work</h2>
     <ul class="reel" data-reel>
@@ -47,11 +54,12 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
     </nav>
     <canvas class="warp" data-warp aria-hidden="true"></canvas>
     {import.meta.env.DEV && (
-      <div class="dev-switch" role="group" aria-label="Homepage (dev only)">
-        <span class="mono">Home</span>
-        <button type="button" data-dev-home="now">Now</button>
-        <button type="button" data-dev-home="a">A · Column</button>
-        <button type="button" data-dev-home="b">B · Index beside</button>
+      <div class="dev-switch dev-switch--dd" role="group" aria-label="Characters (dev only)">
+        <span class="mono">Characters</span>
+        <button type="button" data-dev-dd="off">Off</button>
+        <button type="button" data-dev-dd="on">On</button>
+        <button type="button" data-dev-peek>Peek now</button>
+        <button type="button" data-dev-fill>Gradient</button>
       </div>
     )}
     <!-- the cursor (src/scripts/cursor.js), desktop with a mouse only -->
@@ -60,3 +68,20 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
 </Fresh>
 
 <script src="../scripts/reel.js"></script>
+<script>
+  // margin characters: the dev bar turns them off and on, makes one peek now, and tries the gradient fill
+  import { swapFriend, peekNow } from '../scripts/doodles.js';
+  const root = document.documentElement, q = new URLSearchParams(location.search);
+  const remember = (k: string, v: string) => { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(null, '', u); };
+  const btns = [...document.querySelectorAll<HTMLElement>('[data-dev-dd]')], fillBtn = document.querySelector<HTMLElement>('[data-dev-fill]');
+  const setDd = (k: string) => { root.dataset.doodle = k; btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.devDd === k))); };
+  const setFill = (on: boolean) => {
+    fillBtn?.setAttribute('aria-pressed', String(on));
+    document.querySelectorAll<SVGSVGElement>('[data-peek-layer] svg[data-friend]').forEach((s) => { s.dataset.fill = on ? '1' : ''; swapFriend(s, s.dataset.friend!); });
+  };
+  btns.forEach((b) => b.addEventListener('click', () => { setDd(b.dataset.devDd!); remember('doodle', b.dataset.devDd!); }));
+  fillBtn?.addEventListener('click', () => { const on = fillBtn.getAttribute('aria-pressed') !== 'true'; setFill(on); remember('fill', on ? '1' : '0'); });
+  document.querySelector('[data-dev-peek]')?.addEventListener('click', () => peekNow());
+  setDd(q.get('doodle') === 'off' ? 'off' : 'on');
+  if (q.get('fill') === '1') setFill(true);
+</script>

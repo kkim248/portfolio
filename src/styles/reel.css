@@ -212,3 +212,29 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .dev-switch button { border: 0; margin: 0; padding: 6px var(--s-3); border-radius: var(--r-full); background: none; font: inherit; font-size: var(--fs-pill); color: var(--muted); white-space: nowrap; }
 .dev-switch button:hover { color: var(--ink); }
 .dev-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+
+/* ---------- margin characters (2026-12-22), after Ian's own margin doodle ----------
+   Drawn in code (src/scripts/doodles.js) in Ian's pen: a deep violet line, slightly doubled, boiling like hand animation.
+   Options on localhost: ?doodle=a|b|c, ?fill=1 for a soft gradient in each head */
+.pk-layer { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+:root[data-doodle='off'] .pk-layer { display: none; }
+.pk-layer:has(.pk.is-back) { z-index: 0; }   /* peeking from behind a cover: under the warp layer, so the card hides its lower half */
+.pk { --pen: #2e2577; position: absolute; left: 0; top: 0; width: 92px; color: var(--pen); pointer-events: auto; will-change: transform; }
+@media (min-width: 1100px) and (min-height: 640px) { .pk { width: 104px; } }
+.pk svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pk .fr__white, .pk .fr__tooth, .pk .fr__tongue-in { fill: var(--bg); }
+.pk .fr__tooth { stroke-width: 1.2; }
+.pk .fr__pupil, .pk .fr__solid, .pk .fr__drop { fill: currentColor; stroke: none; }
+.pk .fr__drop { fill: #a9c4ef; stroke: currentColor; stroke-width: 1.2; }
+.pk .fr__tongue { animation: fr-tongue 1.6s ease-in-out infinite alternate; }
+@keyframes fr-tongue { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+.pk .fr__eye { transition: transform 0.08s ease; }
+.pk .is-blink .fr__eye { transform: scaleY(0.12); }
+.pk .is-blink .fr__pupil { opacity: 0; }
+.pk .fr__panic { display: none; }
+/* panic: shaking, sweating, eyes wide open */
+.is-panic .pk .fr__panic { display: inline; }
+.is-panic .pk svg { animation: fr-shake 0.09s linear infinite alternate; }
+.is-panic .pk .fr__eye { transform: scale(1.15); }
+@keyframes fr-shake { from { transform: translate(-1.5px, 0.5px) rotate(-2deg); } to { transform: translate(1.5px, -0.5px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .pk-layer { display: none; } }

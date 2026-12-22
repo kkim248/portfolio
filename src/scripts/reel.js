@@ -111,6 +111,7 @@ const init = () => {
     const prev = cur;
     cur += (target - cur) * (calm.matches ? 0.3 : 0.085);
     vel = cur - prev;
+    window.reelSpeed = Math.abs(vel) / (step || 470);   // cards per frame; the margin characters (doodles.js) panic when it's high
     if (wide.matches) { drawReel(t); warp?.draw(vel, step); }
     else mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, !calm.matches, 2); });
     cursor?.draw();
