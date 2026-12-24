@@ -86,9 +86,9 @@
 .ideas__verdict { color: var(--muted); }
 .ideas li.is-chosen .ideas__verdict { color: var(--case-acc); }
 .ideas dl { margin: 0; display: grid; row-gap: var(--s-1); }
-.ideas dl div { display: flex; justify-content: space-between; gap: var(--s-2); padding-top: var(--s-1); border-top: 1px solid rgba(var(--shade), 0.1); }
-.ideas dt { color: var(--muted); }
-.ideas dd { margin: 0; color: var(--ink); white-space: nowrap; }
+.ideas dl div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); padding-top: var(--s-1); border-top: 1px solid rgba(var(--shade), 0.1); }
+.ideas dt { color: var(--muted); white-space: nowrap; }
+.ideas dd { margin: 0 0 0 auto; color: var(--ink); white-space: nowrap; text-align: right; }
 .ideas dd.is-no { color: var(--dim); }
 .ideas__why { margin: 0; color: var(--text); line-height: var(--lh-body); }
 .ideas--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }

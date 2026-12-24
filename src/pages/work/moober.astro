@@ -26,11 +26,11 @@ import ground from '../../assets/moober/plate-ground.jpg';
 const dev = import.meta.env.DEV;
 const sections: [string, string][] = [['overview', 'Overview'], ['problem', 'Problem'], ['solution', 'Solution'], ['research', 'Research'], ['explorations', 'Explorations'], ['decisions', 'Key decisions'], ['impact', 'Impact'], ['reflection', 'Reflection']];
 const stats: [string, string][] = [['2,000+', 'students use Moober'], ['2,300+', 'rides completed'], ['2', 'ways to ride: carpool, or split an Uber']];
-const facts: [string, string][] = [['Role', 'Sole product designer'], ['Team', '2 PMs, 1 GD, 1 PMM, 4 SWEs'], ['Timeline', 'Spring 2026'], ['Status', 'Live, search in build']];
+const facts: [string, string][] = [['Role', 'Sole product designer'], ['Team', '2 PMs, 1 PD, 1 GD, 1 PMM, 4 SWEs'], ['Timeline', 'Spring 2026'], ['Status', 'Live, search in build']];
 const shot = { widths: [800, 1200, 1600, 2400], sizes: '(min-width: 1100px) min(50vw, 1120px), 90vw', quality: 88 };
 const tiers = [
   { src: tierDirect, name: 'Direct', note: 'Free', sub: 'Matches the city', calls: 0, alt: 'A Direct result: Davis to Fresno, Friday March 8 at noon, $15, two of four seats taken.' },
-  { src: tierRoute, name: 'On your route', note: 'About 2 map calls', sub: 'Checks the driver’s route', calls: 2, spends: true, alt: 'An On your route result: Davis to Los Angeles with a stop partway along the route, $15.' },
+  { src: tierRoute, name: 'On your route', note: 'About 2 API calls', sub: 'Checks the driver’s route', calls: 2, spends: true, alt: 'An On your route result: Davis to Los Angeles with a stop partway along the route, $15.' },
   { src: tierNearby, name: 'Nearby', note: 'Free', sub: 'Shows how far it ends from you', calls: 0, alt: 'A Nearby result: Davis to Clovis, $15, with a footer reading 4.2 mi from Fresno, you handle last mile.' },
 ];
 // the four ideas, each with a verdict and the same three checks (more rides, no extra driver work, fits the call
@@ -38,14 +38,13 @@ const tiers = [
 const shifts: [string, string, string][] = [
   ['Search', 'Rides along the way show up', 'Going to your town, passing through it, or ending nearby.'],
   ['Empty state', 'No more dead ends', 'When nothing matches, Nearby rides and ride requests fill the page.'],
-  ['Trip page', 'You know every stop', 'The pickup, your stop and the drop-off, before you book.'],
 ];
-const checks = ['More rides', 'No extra work for drivers', 'Fits the call budget'];
+const checks = ['More rides', 'No extra work for drivers', 'Fits the API budget'];
 const ideas = [
   { name: 'Fixed zones', verdict: 'Scrapped', marks: ['Some', 'yes', 'yes'], why: 'Close on a map isn’t close in traffic.' },
   { name: 'Drivers list every city', verdict: 'Scrapped', marks: ['yes', 'no', 'yes'], why: 'Asks a lot of drivers, and drivers are our supply.' },
   { name: 'A request board', verdict: 'Shipped beside search', marks: ['no', 'yes', 'yes'], why: 'Too slow on its own to fill a search.' },
-  { name: 'Match the whole route', verdict: 'Chosen', marks: ['yes', 'yes', 'With tiers'], why: 'The only idea that costs map calls, which is why the tiers exist.' },
+  { name: 'Match the whole route', verdict: 'Chosen', marks: ['yes', 'yes', 'With tiers'], why: 'The only idea that costs API calls, which is why the tiers exist.' },
 ];
 ---
 <Fresh title="Moober, a case study by Ian Kim" description="Nearly half of Moober's rides drove empty while riders searched and saw nothing. I redesigned search to follow the whole route.">
@@ -72,7 +71,8 @@ const ideas = [
         <div class="txt">
           <p class="mono">Overview</p>
           <h2>A rideshare for students, built by students</h2>
-          <p>Moober is UC Davis's student rideshare. Drivers post the trips they're already taking and how many seats are free, and riders search for one going their way. You can carpool or split an Uber, and you message the driver to lock in your spot.</p>
+          <p>When a break comes around at UC Davis, the hard part is often getting home. Not everyone has a car, and trains and flights add up fast. Moober lets students share the drive, so a trip someone is already taking becomes a cheap ride for someone else.</p>
+          <p>Drivers post where they're going and how many seats are free. Riders search for a ride going their way and reserve a seat in the app. You can carpool with the driver or split an Uber with other students.</p>
           <p>I joined as the only product designer on a team of nine. This project was search, the way riders find a ride. The goal was easy to say and hard to hit: more rides actually completed per active user, not just more results on the page.</p>
         </div>
         <ul class="box3 box3--one">{stats.map(([n, t]) => <li><p class="box3__lead">{n}</p><p>{t}</p></li>)}</ul>
@@ -83,7 +83,8 @@ const ideas = [
         <div class="txt">
           <p class="mono">Problem</p>
           <h2>Riders found nothing, while seats drove away empty</h2>
-          <p>Say you need a ride to Fresno. You search and get nothing. Meanwhile a driver heading to LA goes straight through Fresno with seats to spare. The old search only matched where a ride ended, so rides passing through your town never showed up.</p>
+          <p>Drivers kept posting rides, but a lot of them left Davis with empty seats. Students needed rides, and rides were there, yet the two weren't finding each other.</p>
+          <p>Say you need a ride to Fresno. You search and get nothing. Meanwhile a driver heading to LA goes straight through Fresno with seats to spare. Search only matched where a ride ended, so you never see it.</p>
         </div>
         <figure class="plate">
           <Image src={before} alt="The old Moober search for Davis to Fresno: no rides found." {...shot} />
@@ -115,8 +116,8 @@ const ideas = [
 
         <ul class="box3 finds">
           <li><p class="mono">Empty seats</p><h3>Seats went empty</h3><p>44% of listed rides drove empty in April 2026.</p><p class="finds__so"><span>So</span> The goal became completed rides, not more listings.</p></li>
-          <li><p class="mono">Search</p><h3>Search hid rides</h3><p>A ride passing straight through a town never showed up when someone searched for it.</p><p class="finds__so"><span>So</span> Search reads the whole route.</p></li>
-          <li><p class="mono">First search</p><h3>One dead end was enough</h3><p>After one empty search, riders assumed the app was dead.</p><p class="finds__so"><span>So</span> Never an empty page. Nearby rides and ride requests fill it.</p></li>
+          <li><p class="mono">Hidden rides</p><h3>He drove to LA to catch a ride</h3><p>One rider lives in Fresno, right on the way from Davis to LA. His search came up empty, so he drove to LA, away from Davis, to catch a ride that had passed through his town.</p><p class="finds__so"><span>So</span> Search reads the whole route.</p></li>
+          <li><p class="mono">First search</p><h3>One dead end was enough</h3><p>Most riders said one empty search sent them to Facebook ride groups, Amtrak or a flight for good. The empty page gave them nothing to do: no request, no save, no alert.</p><p class="finds__so"><span>So</span> Never an empty page. Nearby rides and ride requests fill it.</p></li>
         </ul>
         {dev && <figure class="plate plate--todo"><p>Visual to make: a research artifact. Interview notes, the PostHog chart, or a photo from a session.</p></figure>}
 
@@ -128,7 +129,7 @@ const ideas = [
         <div class="txt">
           <p class="mono">Explorations</p>
           <h2>Four ways to fill an empty search, and why three lost</h2>
-          <p>I judged every idea on three things: how many good rides it would surface, how much extra work it asked of drivers, and whether it fit in 3,000 map calls a day.</p>
+          <p>I judged every idea on three things: how many good rides it would surface, how much extra work it asked of drivers, and whether it fit our API budget. Checking a driver's route means asking a maps API, and our free plan gave us 3,000 calls a day for the whole app.</p>
         </div>
         <figure class="plate plate--ideas">
           <ul class="ideas">{ideas.map((i) => (
@@ -139,7 +140,7 @@ const ideas = [
               <p class="ideas__why">{i.why}</p>
             </li>))}
           </ul>
-          <figcaption class="cap">Only one idea found more rides without asking drivers for more. It was also the only one that cost calls.</figcaption>
+          <figcaption class="cap">Only one idea found more rides without asking drivers for more. It was also the only one that cost API calls.</figcaption>
         </figure>
         {dev && <figure class="plate plate--todo"><p>Visual to make (optional): a tiny sketch of each idea to sit at the top of its card.</p></figure>}
       </section>
@@ -148,8 +149,8 @@ const ideas = [
       <section class="sec" id="decisions">
         <div class="txt">
           <p class="mono">Key decisions</p>
-          <h2>But every route check cost map calls we didn't have</h2>
-          <p>Checking whether a driver's route passes your town costs map calls, and our free tier gave us 3,000 a day, shared by every search. We found that limit early, with engineering, and it shaped every decision that followed.</p>
+          <h2>Our free maps API couldn't check every route</h2>
+          <p>To know if a driver passes your town, the app asks a maps API for the driver's route. A full check took 5 calls, and our free plan allowed 3,000 a day, shared by every search on Moober. We found that limit early, with engineering, and it shaped every decision that followed.</p>
         </div>
         <!-- the three calls as cuts (Ian's reference, 2026-12-21): a plate with the screen small in the middle, a title and one line under it -->
         <div class="cuts">
@@ -157,7 +158,7 @@ const ideas = [
                the On your route wire goes on through the map API and costs calls. Phones get the same as a short list -->
           <figure class="cut cut--wide">
             <div class="cut__plate">
-              <svg class="flow" viewBox="0 0 900 400" role="img" aria-label="One search for Davis to Fresno splits three ways. Direct matches the city for 0 map calls. On your route sends a route check through the map API for about 2 calls. Nearby measures distance for 0 calls.">
+              <svg class="flow" viewBox="0 0 900 400" role="img" aria-label="One search for Davis to Fresno splits three ways. Direct matches the city for 0 API calls. On your route sends a route check through the maps API for about 2 calls. Nearby measures distance for 0 calls.">
                 <!-- the wires: right angles with soft corners, faint; a short pulse runs each one once per pass -->
                 {[
                   { d: 'M230 200 H286 Q300 200 300 186 V94 Q300 80 314 80 H370', c: '' },
@@ -173,11 +174,11 @@ const ideas = [
                   <g class={`flow__node${t.spends ? ' is-spend' : ''}`}><rect x="370" y={y} width="230" height="64" rx="10" /><text class="flow__k" x="390" y={y + 26}>{t.name}</text><text x="390" y={y + 48}>{t.spends ? 'Checks the route' : i === 0 ? 'Matches the city' : 'Measures the distance'}</text>
                     {!t.spends && <text class="flow__cost" x="580" y={y + 26} text-anchor="end">0 calls</text>}
                   </g>); })}
-                <g class="flow__node flow__node--api"><rect x="650" y="168" width="210" height="64" rx="10" /><text class="flow__k" x="670" y="194">Map API</text><text x="670" y="216">About 2 calls, cached</text></g>
+                <g class="flow__node flow__node--api"><rect x="650" y="168" width="210" height="64" rx="10" /><text class="flow__k" x="670" y="194">Maps API</text><text x="670" y="216">About 2 calls, cached</text></g>
               </svg>
-              <ol class="flow__list">{tiers.map((t) => <li class={t.spends ? 'is-spend' : undefined}><b>{t.name}</b><span>{t.spends ? 'Route check through the map API, about 2 calls' : '0 calls'}</span></li>)}</ol>
+              <ol class="flow__list">{tiers.map((t) => <li class={t.spends ? 'is-spend' : undefined}><b>{t.name}</b><span>{t.spends ? 'Route check through the maps API, about 2 calls' : '0 calls'}</span></li>)}</ol>
             </div>
-            <figcaption><h3>One search, three paths, one that costs</h3><p>Our TPM cached route checks, so each one costs about 2 calls instead of 5. My job was to make sure only the results that need one ask for it.</p></figcaption>
+            <figcaption><h3>One search, three paths, one that costs</h3><p>Our TPM cached route checks, so each one costs about 2 API calls instead of 5. My job was to make sure only the results that need one ask for it.</p></figcaption>
           </figure>
           <figure class="cut cut--wide">
             <div class="cut__plate"><ul class="tiers">{tiers.map((t) => (
@@ -186,7 +187,7 @@ const ideas = [
                 <span class="tiers__line" aria-hidden="true"></span><p class="tiers__note"><b>{t.note}</b><span>{t.name}. {t.sub}.</span></p>
               </li>))}
             </ul></div>
-            <figcaption><h3>Only one tier spends map calls</h3><p>Only On your route needs a route check. Direct matches on the city and Nearby shows how far a ride ends from you, so both are free.</p></figcaption>
+            <figcaption><h3>Only one tier spends API calls</h3><p>Results come in three tiers. Direct rides end in your town, so matching the city is enough. Nearby rides end close by, so we only show how far, no route needed. Only On your route has to ask the API whether the driver passes through, so the budget goes to the one result nobody could find before.</p></figcaption>
           </figure>
           <figure class="cut">
             <div class="cut__plate cut__plate--ui"><DetourDemo /></div>
@@ -206,7 +207,7 @@ const ideas = [
           <h2>Less “no results”, more rides that were already there</h2>
           <p>The new search is in build, so I don't have numbers yet. Here's what changes on day one.</p>
         </div>
-        <ul class="box3">{shifts.map(([k, h, t]) => <li><p class="mono">{k}</p><h3>{h}</h3><p>{t}</p></li>)}</ul>
+        <ul class="box3 box3--two">{shifts.map(([k, h, t]) => <li><p class="mono">{k}</p><h3>{h}</h3><p>{t}</p></li>)}</ul>
         <p class="note">Once it's live, I'll be watching rides completed per active user, and how many searches turn into a booking.</p>
       </section>
 
@@ -217,13 +218,12 @@ const ideas = [
           <h2>What I'm taking with me</h2>
         </div>
         <ul class="refl">
-          <li><h3>Bring engineering in before the pixels.</h3><p>Talking with our PMs and four engineers early is how we found the map call limit before I designed around something we couldn't afford. Our TPM's caching and my tiers ended up being one answer, not two.</p></li>
-          <li><h3>Constraints are design material.</h3><p>The call limit could have been a wall. Finding it early is the whole reason the tiers exist.</p></li>
-          <li><h3>Show the distance. Don't hide it.</h3><p>Telling riders exactly how far a Nearby ride ends from them lets them decide, instead of feeling tricked later.</p></li>
+          <li><h3>Bring engineering in before the pixels.</h3><p>Talking with our PMs and four engineers early is how we found the API limit before I designed around something we couldn't afford. Our TPM's caching and my tiers ended up being one answer, not two.</p></li>
+          <li><h3>Constraints are design material.</h3><p>The API limit could have been a wall. Finding it early is the whole reason the tiers exist.</p></li>
         </ul>
         <div class="gallery">
           <figure style="--a: 1.5"><Image src={team} alt="The Moober team, ten students standing arm in arm on a tree-lined path." widths={[600, 1000, 1400]} sizes="(min-width: 1100px) 430px, 100vw" /><figcaption class="cap">The Moober team</figcaption></figure>
-          <figure style="--a: 0.75"><Image src={sf} alt="A team trip to San Francisco: Moober written in the sand on a beach." widths={[400, 700, 1000]} sizes="(min-width: 1100px) 215px, 50vw" /><figcaption class="cap">We wrote it in the sand, obviously</figcaption></figure>
+          <figure style="--a: 0.75"><Image src={sf} alt="A team trip to San Francisco: Moober written in the sand on a beach." widths={[400, 700, 1000]} sizes="(min-width: 1100px) 215px, 50vw" /><figcaption class="cap">Marketing on a budget</figcaption></figure>
           <figure style="--a: 0.5625"><div class="gallery__clip"><video src="/media/moober-reel.mp4#t=0.5" width="720" height="1280" muted loop playsinline preload="metadata" data-autoplay aria-label="The team's promo reel"></video></div><figcaption class="cap">Our promo reel</figcaption></figure>
         </div>
       </section>
