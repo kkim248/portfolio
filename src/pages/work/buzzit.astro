@@ -6,7 +6,7 @@
 // (BzDemo.astro, like Moober's DetourDemo) and booking is a flow, like Moober's technical diagram.
 // Facts only from Ian's own material (buzzit-full-context.md in the project root; memory: moober-buzzit-facts): no
 // ratings on Home cards, "completed" not "confirmed", no verbatim quotes (interview notes are summaries), the second tab
-// went Hives → Asks → Saved, teammates credited by name, Cyrus directed the developers. Numbers (Ian, 2026-12-21): 1,300+
+// went Hives → Asks → Saved. Teammates aren't named (readers don't know them; Ian, 2026-12-24): say what I did, and "the team" for the rest. Numbers (Ian, 2026-12-21): 1,300+
 // users in all, 380+ since the relaunch, 73 orders and 56 completed since October 1. Every screen sits on Buzzit's own
 // cover ground. Dev-only dashed plates mark visuals still to make. Styles: src/styles/case.css.
 import { Image } from 'astro:assets';
@@ -34,7 +34,7 @@ import team2 from '../../assets/buzzit/team-2.png';
 
 const dev = import.meta.env.DEV;
 const sections: [string, string][] = [['overview', 'Overview'], ['problem', 'Problem'], ['explorations', 'Explorations'], ['research', 'Research'], ['testing', 'Testing'], ['solution', 'Solution'], ['decisions', 'Key decisions'], ['impact', 'Impact'], ['reflection', 'Reflection']];
-const facts: [string, string][] = [['Role', 'Sole product designer'], ['Team', '2 co-founders, 2 developers, 1 marketer'], ['Timeline', 'Summer 2026'], ['Status', 'Relaunched in the fall']];
+const facts: [string, string][] = [['Role', 'Sole product designer'], ['Team', '2 co-founders, 1 PD, 2 developers, 1 marketer'], ['Timeline', 'Summer 2026'], ['Status', 'Live']];
 const stats: [string, string][] = [['1,300+', 'students have used Buzzit'], ['100+', 'bookings completed'], ['40+', 'students interviewed']];
 const ph = { widths: [300, 500, 800], sizes: '(min-width: 1100px) 220px, 30vw', quality: 88 };
 type Phone = { src: ImageMetadata; label: string; alt: string; final?: boolean };
@@ -53,8 +53,8 @@ type Pair = { src: ImageMetadata; alt: string; k: string; h: string; t: string; 
 const hybridFinds: Pair[] = [
   { src: exploreMarket, alt: 'The marketplace direction: moving-out deals and services, each with a price.', k: 'Marketplace', h: 'Seeing the price up front makes it easy to decide', t: 'The marketplace layout was the clear favorite. The old feed felt overwhelming, and students wanted broader categories and a way to tell products from services.', so: 'The marketplace became the core.' },
   { src: cutRankings, alt: 'UC Davis rankings: a leaderboard of students by streak.', k: 'Streaks', h: 'Streaks mean nothing without a reward', t: 'The reward students wanted was discounts, which would be expensive and work against cheap student prices.', so: 'Streaks and rankings were cut.' },
-  { src: cutLearn, alt: 'A Learn tab inside a Nails at UC Davis hive.', k: 'Learn', h: 'We already learn on TikTok', t: 'A Learn tab felt unnecessary next to the apps students already use.', so: 'The Learn tab was cut.' },
-  { src: cutHives, alt: 'Explore hives, with private communities joined by invite link.', k: 'Hives', h: 'Private groups belong in group chats', t: 'Students worried about moderation and safety, but liked the idea of clubs having a Hive.', so: 'Hives went public, for clubs.' },
+  { src: cutLearn, alt: 'A Learn tab inside a Nails at UC Davis hive.', k: 'Learn', h: 'Learning already has a home', t: 'Learn was a tab inside each community for picking up the skill itself, like doing your own nails. Students already learn that on the apps they scroll every day, so it felt unnecessary.', so: 'The Learn tab was cut.' },
+  { src: cutHives, alt: 'Explore hives, with private communities joined by invite link.', k: 'Social', h: 'Private groups belong in group chats', t: 'Hives were small communities inside the app. Students worried about moderation and safety in private ones, but liked the idea of clubs having their own.', so: 'Hives went public, for clubs.' },
 ];
 // competitive analysis (Ian's references, 2026-12-21): four apps students compared Buzzit to, no Buzzit column.
 // Rows come from buzzit-competitive-analysis.md: Etsy's one-box Personalization (verified) and priced Variations; the
@@ -72,8 +72,8 @@ const needs: [string, boolean[]][] = [
 // a finding beside the screen it was about: what students said, then what it changed
 const testing: Pair[] = [
   { src: v1Discover, alt: 'Version 1 Discover: search, categories, a featured maker and listings.', k: 'What worked', h: 'Discover made browsing easy', t: 'Profiles felt clear and personal too, and onboarding was smooth.', so: 'All three stayed.' },
-  { src: v1Social, alt: 'Version 1 Social: a row of open asks above posts from hives.', k: 'Social', h: 'An ask looked just like a Hive post', t: 'Open asks sat in a carousel next to posts, and Hives only made sense to students who had read the onboarding.', so: 'Asks became Requests, and Hives waits until there are students to fill it.' },
-  { src: list2, alt: 'The near-final listing form: builders for options and extras.', k: 'Sellers', h: 'Options and extras still lost them', t: 'Service providers found the near-final app much more intuitive. Setting up options and extras on a listing was the one place they got stuck.', so: 'The builder went. More on that below.' },
+  { src: v1Social, alt: 'Version 1 Social: a row of open asks above posts from hives.', k: 'Social', h: 'Too much on one screen', t: 'The Social tab stacked asks, where students post what they need, on top of posts from clubs. Students couldn’t tell what was what, or where to look first.', so: 'Asks got their own tab, apart from club posts.' },
+  { src: list2, alt: 'The near-final listing form: builders for options and extras.', k: 'Sellers', h: 'Options and extras still lost them', t: 'Service providers found the near-final app much more intuitive. Setting up options and extras on a listing was the one place they got stuck.', so: 'The builder became one simple question.' },
 ];
 // booking as a flow: the old way loops back on itself, the new one runs straight to meeting up
 const before: [string, string][] = [['Pick a slot', 'From fixed times'], ['Request', 'Wait for the seller'], ['Reschedule', 'Back to the start'], ['Meet up', '22% got here']];
@@ -81,8 +81,7 @@ const after: [string, string][] = [['Request to book', 'A chat opens'], ['Agree 
 const fx = [40, 260, 480, 700];
 const objectives: [string, string, string][] = [
   ['Bookings get finished', 'The clear win', 'Completed bookings went from about 22% to about 77%.'],
-  ['A student community', 'Growing step by step', 'Requests and booking by chat are live. Hives waits for more students.'],
-  ['Finding leads to booking', 'Too early to tell', 'Home changed alongside everything else, so it can’t be measured on its own yet.'],
+  ['A student community', 'Growing step by step', 'Requests and booking by chat are live. Club communities wait for more students.'],
 ];
 ---
 <Fresh title="Buzzit, a case study by Ian Kim" description="Students wanted Buzzit, but only 22% of bookings were completed. I led the research and redesigned the whole app over one summer.">
@@ -107,8 +106,8 @@ const objectives: [string, string, string][] = [
         <div class="txt">
           <p class="mono">Overview</p>
           <h2>A marketplace for UC Davis, run by students</h2>
-          <p>Buzzit is where Davis students sell to each other: nails, cakes, tutoring, grad photos, dorm furniture. Fiverr feels built for professionals and Instagram isn't built for booking, so Buzzit puts browsing, a student-only community and booking in one app. Students pay each other directly, so Buzzit never handles the money.</p>
-          <p>I was the only designer. Over one summer I led every round of research, designed every prototype from the hybrid onward, and wrote the specs our developers built from. Parinita and Cyrus, our co-founders, set the direction, and I checked in with Cyrus every day of the sprint. Cyrus directed Shota and Vedant, our developers, and I worked with them directly on the details.</p>
+          <p>Buzzit is a marketplace just for UC Davis students. Students sell what they make and what they're good at, from nails and cakes to tutoring, grad photos and dorm furniture, and anyone on campus can find it, book it and meet up.</p>
+          <p>I was the only designer on a small team. Over one summer I led the research, redesigned the app end to end, and wrote the specs our developers built from, working with the founders every day and with the developers on the details.</p>
         </div>
         <ul class="box3 box3--one">{stats.map(([n, t]) => <li><p class="box3__lead">{n}</p><p>{t}</p></li>)}</ul>
       </section>
@@ -117,11 +116,11 @@ const objectives: [string, string, string][] = [
       <section class="sec" id="problem">
         <div class="txt">
           <p class="mono">Problem</p>
-          <h2>Students wanted Buzzit. Almost nothing got finished.</h2>
-          <p>The spring launch proved the demand. What leaked was everything between wanting something and meeting up for it.</p>
+          <h2>Students wanted Buzzit, but most bookings fell through</h2>
+          <p>Buzzit first launched in the spring, and students showed up: 940 of them joined that quarter. Where it fell apart was the path from wanting something to actually meeting up for it.</p>
         </div>
         <ul class="box3 box3--two finds">
-          <li><p class="mono">Leak 1</p><h3>Bookings didn't finish</h3><p>940 students made 283 bookings, and only 63 were completed, about 22%. Booking meant picking a time slot, and every reschedule started a back-and-forth that busy students gave up on.</p></li>
+          <li><p class="mono">Leak 1</p><h3>Bookings didn't finish</h3><p>Students made 283 bookings, but only 63 were completed, about 22%. Booking took too many steps and too much back-and-forth, so students gave up before they ever met.</p></li>
           <li><p class="mono">Leak 2</p><h3>The feed didn't sell</h3><p>The Pinterest-style feed was the idea we all believed in. It got 10,000 impressions, a 2.3% tap rate and zero bookings. I brought those numbers to the team.</p></li>
         </ul>
         <figure class="plate">
@@ -136,12 +135,12 @@ const objectives: [string, string, string][] = [
         <div class="txt">
           <p class="mono">Explorations</p>
           <h2>Four directions in a week, and none of them alone</h2>
-          <p>After a company-wide retrospective, we met to decide how big a pivot to make. Each of us brought two apps we use all the time, one for how it works and one for how it looks, from Netflix to BeReal to Partiful.</p>
-          <p>Then the team split up and built competing directions: a social app built around Hives, a camera-first app with points from Justin, streaks and rankings from Vedant, and a plain marketplace from Shota and me. Each had something worth keeping, so instead of picking one, Venice and I combined them into a hybrid.</p>
+          <p>After spring, the whole team met to decide how much to change. Then we split up and built competing directions: a social app built around communities, an app that gave you points for posting photos, one with streaks and rankings, and a plain marketplace, which I worked on.</p>
+          <p>Each had something worth keeping, so instead of picking one, I combined them into a hybrid with a teammate.</p>
         </div>
         <figure class="plate">
           <ul class="phones">{hybrid.map((p) => <li class={p.final ? 'is-final' : undefined}><Image src={p.src} alt={p.alt} {...ph} /><span>{p.label}</span></li>)}</ul>
-          <figcaption class="cap">Two of the four directions, and the hybrid Venice and I built from them.</figcaption>
+          <figcaption class="cap">Two of the four directions, and the hybrid we built from them.</figcaption>
         </figure>
       </section>
 
@@ -150,7 +149,7 @@ const objectives: [string, string, string][] = [
         <div class="txt">
           <p class="mono">Research</p>
           <h2>Students told us what to keep, and what to cut</h2>
-          <p>Venice and I each put the hybrid in front of three students, and I summarized all six interviews. The marketplace was the clear favorite, and most of the extras didn't survive.</p>
+          <p>We put the hybrid in front of students, and I summarized every interview. The marketplace was the clear favorite, and most of the extras didn't survive.</p>
         </div>
         <ul class="pairs">{hybridFinds.map((f) => (
           <li><div class="pairs__shot"><Image src={f.src} alt={f.alt} {...ph} /></div>
@@ -158,7 +157,7 @@ const objectives: [string, string, string][] = [
         </ul>
         <div class="txt">
           <h3>No app did all of it</h3>
-          <p>Alongside the interviews, I compared Buzzit with the apps students kept bringing up, and more than a dozen others. Each did part of the job well. The pattern that mattered most: the apps with priced options all take payment, and Buzzit doesn’t. None was built for one campus.</p>
+          <p>Alongside the interviews, I compared Buzzit with the apps students kept bringing up, and more than a dozen others. Each did part of the job well, but none did all of it, and none was built for one campus.</p>
         </div>
         <figure class="plate plate--matrix">
           <div class="matrix__scroll"><table class="matrix">
@@ -171,7 +170,7 @@ const objectives: [string, string, string][] = [
         </figure>
         <p class="note">From these I kept one rule: familiar mechanics, new value. Browse like Depop, ask like Nextdoor, customize like Etsy, all for one campus.</p>
         {dev && <figure class="plate plate--todo"><p>Visual to make: a research artifact. The interview synthesis board, or a photo from a session.</p></figure>}
-        <p class="bridge">What was left was a marketplace at the core, with a little community around it. I turned that into version 1, checking in with Cyrus every day. Then it was time to see if students could actually use it.</p>
+        <p class="bridge">What was left was a marketplace at the core, with a little community around it. I turned that into version 1, checking in with the founders every day. Then it was time to see if students could actually use it.</p>
       </section>
 
       <!-- testing: version 1 in front of 35 students, then the sellers -->
@@ -179,7 +178,7 @@ const objectives: [string, string, string][] = [
         <div class="txt">
           <p class="mono">Testing</p>
           <h2>The ideas weren't wrong. There were just too many of them.</h2>
-          <p>Seven teammates each tested version 1 with five students, and I summarized all 35 interviews. Later, we sat down with the sellers too. Each finding below sits next to the screen it was about.</p>
+          <p>The whole team tested version 1 with students, and I summarized every interview. Later, we sat down with the sellers too. Each finding below sits next to the screen it was about.</p>
         </div>
         <ul class="pairs">{testing.map((f) => (
           <li><div class="pairs__shot"><Image src={f.src} alt={f.alt} {...ph} /></div>
@@ -192,7 +191,7 @@ const objectives: [string, string, string][] = [
         <div class="txt">
           <p class="mono">Solution</p>
           <h2>A marketplace students already know how to use</h2>
-          <p>I closed both leaks in one short path. Home now sells: every card shows the photo, the price and the seller, so you can pick something straight from the feed. On the listing, the seller’s one question sits right above Request to book, and you answer it in the same sheet that sends the request. There’s no time slot to pick. The booking opens a chat with the seller, where students already sort things out, and when you agree on a time, the seller confirms the order in one tap.</p>
+          <p>Buzzit now works like the marketplaces students already love, made for one campus. Home is a storefront: every card shows the photo, the price and who’s selling, so you know what you want at a glance. Booking is a single request with the one thing the seller needs to know. Then it’s just a conversation: you settle the details in chat, the way students already make plans, and the seller confirms in one tap.</p>
         </div>
         <figure class="plate plate--flow">
           <BzFlow />
@@ -210,15 +209,15 @@ const objectives: [string, string, string][] = [
         <div class="cuts">
           <figure class="cut">
             <div class="cut__plate cut__plate--ui"><BzDemo kind="request" /></div>
-            <figcaption><h3>Requests: post what you’re looking for</h3><p>Sometimes what you need isn’t listed yet. On Reddit I found about 20 to 30 Davis “looking for” posts over two to three quarters, so I built Requests: post what you need, and sellers who can help reply. “I need this too” shows them how many people are asking.</p></figcaption>
+            <figcaption><h3>Requests: post what you’re looking for</h3><p>Sometimes what you need isn’t listed yet. With Requests you post what you’re looking for, and sellers who can help reply. “I need this too” shows them how many people are asking, so they know what’s worth offering.</p></figcaption>
           </figure>
           <figure class="cut">
             <div class="cut__plate cut__plate--ui"><BzDemo kind="tabs" /></div>
-            <figcaption><h3>The second tab went Hives, Asks, Saved</h3><p>In V1 the second tab was Hives, and it sat empty until clubs joined. V2 gave it to Asks, but an empty Asks tab reads like a verdict on the app. Saved shipped: when it’s empty, it’s yours to fill. Requests can earn a tab back once there’s enough activity.</p></figcaption>
+            <figcaption><h3>The second tab went Hives, Asks, Saved</h3><p>In V1 the second tab was Hives, the club communities, and it sat empty until clubs joined. V2 gave it to Asks, but on Reddit I found only about 20 to 30 Davis “looking for” posts over two to three quarters. That isn’t enough to keep a tab full, and an empty Asks tab reads like a verdict on the app. Saved shipped: when it’s empty, it’s yours to fill. Requests can earn a tab back once there’s enough activity.</p></figcaption>
           </figure>
           <figure class="cut cut--wide">
             <div class="cut__plate cut__plate--ui"><BzDemo kind="questions" /></div>
-            <figcaption><h3>Listing questions: the builder was deleted</h3><p>Sellers need things up front, like nail length or the name on a cake, the way Etsy or Google Forms allow. Even with the explanation written into the labels, sellers were lost in the builder. With no payment, its totals were math nobody got charged, so it became one field: “Ask the buyer something”.</p></figcaption>
+            <figcaption><h3>Listing questions: the builder was deleted</h3><p>Sellers need things up front, like nail length or the name on a cake, the way Etsy or Google Forms allow. Even with the explanation written into the labels, sellers were lost in the builder, so it became one field: “Ask the buyer something”.</p></figcaption>
           </figure>
           <!-- booking as a flow, like Moober's technical diagram: before loops back on itself, after runs straight to meeting up -->
           <figure class="cut cut--wide">
@@ -253,9 +252,9 @@ const objectives: [string, string, string][] = [
         <div class="txt">
           <p class="mono">Impact</p>
           <h2>Completed bookings went from about 22% to about 77%</h2>
-          <p>In spring, 63 of 283 bookings were completed, from 940 users. Since the relaunch, 56 of 73 orders have been, from 380+ users.</p>
+          <p>In spring, 63 of 283 bookings were completed, from 940 users. Since the redesign went live, 56 of 73 orders have been, from 380+ users.</p>
         </div>
-        <ul class="box3">{objectives.map(([k, h, t]) => <li><p class="mono">{k}</p><h3>{h}</h3><p>{t}</p></li>)}</ul>
+        <ul class="box3 box3--two">{objectives.map(([k, h, t]) => <li><p class="mono">{k}</p><h3>{h}</h3><p>{t}</p></li>)}</ul>
         <p class="note">Fall is a few months against a whole spring quarter, and almost everything changed at once, so no single change gets the credit. Growing the number of students is the next challenge.</p>
       </section>
 
