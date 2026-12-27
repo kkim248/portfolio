@@ -6,6 +6,7 @@ import { Image } from 'astro:assets';
 import Fresh from '../layouts/Fresh.astro';
 import Rail from '../components/Rail.astro';
 import { reel } from '../data/reel';
+import { ground, GROUND_W, GROUND_H } from '../data/ground';
 
 // margin characters (src/scripts/doodles.js): hidden off screen, they peek in now and then
 const doodles = ['square', 'blob', 'bean'];
@@ -19,7 +20,7 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
 
   <div class="hd">
     <!-- the atmosphere (src/scripts/atmos.js), a trial: a marbled field in the colours of the case study in the middle -->
-    <canvas class="atmos" data-atmos data-palettes={JSON.stringify(reel.map((p) => p.atmos))} aria-hidden="true"></canvas>
+    <canvas class="atmos" data-atmos data-palettes={JSON.stringify(reel.map((p) => p.atmos))} data-grounds={import.meta.env.DEV ? JSON.stringify(reel.map((p) => ground[p.slug])) : undefined} data-ground-size={`${GROUND_W},${GROUND_H}`} data-matched={JSON.stringify(reel.map((p) => p.matched))} aria-hidden="true"></canvas>
     <Rail current="work">
       <p>I'm a product designer and a senior at UC Davis, and the only designer on two live student apps.</p>
       <p>I came to design through drawing, and I still fill the margins with little faces.{import.meta.env.DEV && ' One of them lives down below.'}</p>
@@ -62,6 +63,11 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
         <span class="mono">Background</span>
         <button type="button" data-dev-bg="on">On</button>
         <button type="button" data-dev-bg="off">Off</button>
+        <span class="mono">Colour</span>
+        <button type="button" data-dev-tone="two">Two-tone</button>
+        <button type="button" data-dev-tone="matched">Matched</button>
+        <button type="button" data-dev-tone="cover">From the cover</button>
+        <label class="dev-amt"><span class="mono">Strength</span><input type="range" min="0.5" max="3" step="0.05" value="1.5" data-dev-amt /><span class="mono" data-dev-amt-val>1.00</span></label>
         <span class="mono">Characters</span>
         <button type="button" data-dev-style="fill">A · Pen + colour</button>
         <button type="button" data-dev-style="ink">B · Pen only</button>
@@ -100,10 +106,24 @@ const list = [...reel.map((p) => ({ ...p, copy: false })), ...reel.map((p) => ({
   const setBg = (k: string) => {
     root.dataset.bg = k; bgs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.devBg === k)));
     if (k === 'off') { atmos?.stop(); return; }
-    if (!atmos) { try { atmos = startAtmos(cv, JSON.parse(cv.dataset.palettes!)); } catch (e) { console.warn(e); } }
+    if (!atmos) { try { atmos = startAtmos(cv, JSON.parse(cv.dataset.palettes!), { grounds: cv.dataset.grounds ? JSON.parse(cv.dataset.grounds) : null, groundSize: cv.dataset.groundSize!.split(',').map(Number), cover: tone === 'cover', amt, matched: JSON.parse(cv.dataset.matched!), useMatched: tone === 'matched' }); } catch (e) { console.warn(e); } }
     atmos?.start();
   };
   bgs.forEach((b) => b.addEventListener('click', () => { setBg(b.dataset.devBg!); remember('bg', b.dataset.devBg!); }));
+  // the silk's colours (localhost trial, 2026-12-27): the two-tone palette, or each cover's own ground
+  const amtBox = document.querySelector<HTMLElement>('.dev-amt');
+  const tones = [...document.querySelectorAll<HTMLElement>('[data-dev-tone]')];
+  let tone = ['two', 'matched', 'cover'].includes(q.get('tone') || '') ? q.get('tone')! : 'matched';
+  const setTone = (k: string) => { tone = k; tones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.devTone === k))); atmos?.setCover(k === 'cover'); atmos?.setMatched(k === 'matched'); if (amtBox) amtBox.hidden = k === 'two'; };
+  tones.forEach((b) => b.addEventListener('click', () => { setTone(b.dataset.devTone!); remember('tone', b.dataset.devTone!); }));
+  setTone(tone);
+  // how strong the cover colours are (1 = as sampled from the cover); ?amt= keeps it
+  const amtIn = document.querySelector<HTMLInputElement>('[data-dev-amt]'), amtVal = document.querySelector<HTMLElement>('[data-dev-amt-val]');
+  let amt = Math.min(3, Math.max(0.5, Number(q.get('amt')) || 1.5));   // 1.5: Matched, a shade richer than sampled (2026-12-27)
+  const setAmt = (v: number) => { amt = v; if (amtIn) amtIn.value = String(v); if (amtVal) amtVal.textContent = v.toFixed(2); atmos?.setAmount(v); };
+  amtIn?.addEventListener('input', () => setAmt(Number(amtIn.value)));
+  amtIn?.addEventListener('change', () => remember('amt', amtIn.value));
+  setAmt(amt);
   const bg = q.get('bg'); setBg(bg === 'off' ? 'off' : 'on');
   const st = q.get('ch'); if (st && ['fill', 'ink'].includes(st)) setStyle(st);
 </script>

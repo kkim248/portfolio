@@ -212,6 +212,10 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .dev-switch button { border: 0; margin: 0; padding: 6px var(--s-3); border-radius: var(--r-full); background: none; font: inherit; font-size: var(--fs-pill); color: var(--muted); white-space: nowrap; }
 .dev-switch button:hover { color: var(--ink); }
 .dev-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.dev-amt { display: inline-flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-2); }
+.dev-amt[hidden] { display: none; }
+.dev-amt input { width: 96px; accent-color: var(--ink); }
+.dev-amt [data-dev-amt-val] { min-width: 3ch; color: var(--muted); }
 
 /* ---------- margin characters (2026-12-22; redrawn 2026-12-26), after Ian's own margin doodles ----------
    Drawn in pen in code (src/scripts/doodles.js), with little arms and legs, living in a small world on the page.
@@ -233,4 +237,5 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 /* the atmosphere (src/scripts/atmos.js), a trial: a marbled field behind everything; :root[data-bg='off'] is the plain page */
 .atmos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 :root[data-bg='off'] .atmos, :root:not([data-bg]) .atmos { display: none; }
+.atmos--behind { z-index: -1; }   /* case studies: under the page's own flow */
 
