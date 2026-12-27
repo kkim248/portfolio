@@ -213,28 +213,24 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .dev-switch button:hover { color: var(--ink); }
 .dev-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 
-/* ---------- margin characters (2026-12-22), after Ian's own margin doodle ----------
-   Drawn in code (src/scripts/doodles.js) in Ian's pen: a deep violet line, slightly doubled, boiling like hand animation.
-   Options on localhost: ?doodle=a|b|c, ?fill=1 for a soft gradient in each head */
+/* ---------- margin characters (2026-12-22; redrawn 2026-12-26), after Ian's own margin doodles ----------
+   Drawn in pen in code (src/scripts/doodles.js), with little arms and legs, living in a small world on the page.
+   Localhost: ?ch=fill|ink, ?doodle=off */
 .pk-layer { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 :root[data-doodle='off'] .pk-layer { display: none; }
-.pk-layer:has(.pk.is-back) { z-index: 0; }   /* peeking from behind a cover: under the warp layer, so the card hides its lower half */
-.pk { --pen: #2e2577; position: absolute; left: 0; top: 0; width: 92px; color: var(--pen); pointer-events: auto; will-change: transform; }
-@media (min-width: 1100px) and (min-height: 640px) { .pk { width: 104px; } }
-.pk svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pk .fr__white, .pk .fr__tooth, .pk .fr__tongue-in { fill: var(--bg); }
-.pk .fr__tooth { stroke-width: 1.2; }
-.pk .fr__pupil, .pk .fr__solid, .pk .fr__drop { fill: currentColor; stroke: none; }
-.pk .fr__drop { fill: #a9c4ef; stroke: currentColor; stroke-width: 1.2; }
-.pk .fr__tongue { animation: fr-tongue 1.6s ease-in-out infinite alternate; }
-@keyframes fr-tongue { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
-.pk .fr__eye { transition: transform 0.08s ease; }
-.pk .is-blink .fr__eye { transform: scaleY(0.12); }
-.pk .is-blink .fr__pupil { opacity: 0; }
-.pk .fr__panic { display: none; }
-/* panic: shaking, sweating, eyes wide open */
-.is-panic .pk .fr__panic { display: inline; }
-.is-panic .pk svg { animation: fr-shake 0.09s linear infinite alternate; }
-.is-panic .pk .fr__eye { transform: scale(1.15); }
-@keyframes fr-shake { from { transform: translate(-1.5px, 0.5px) rotate(-2deg); } to { transform: translate(1.5px, -0.5px) rotate(2deg); } }
+.pk { position: absolute; left: 0; top: 0; width: 92px; pointer-events: none; will-change: transform; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (min-width: 1100px) and (min-height: 640px) { .pk { width: 108px; } }
+.ch__hit { cursor: grab; }                     /* only the drawing itself catches the pointer, not its empty corners */
+.pk.is-held .ch__hit, :root.ch-drag, :root.ch-drag * { cursor: grabbing; }
+:root.ch-drag .reel, :root.ch-drag .index, :root.ch-drag .rail { pointer-events: none; }   /* dragging one never hovers or opens a cover */
+.ch { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 93%; }
+.pk.is-pop .ch { animation: ch-pop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes ch-pop { 0% { transform: scale(0.88, 1.12); } 45% { transform: scale(1.08, 0.92); } 100% { transform: none; } }
+.is-panic .pk .ch { animation: ch-shake 0.09s linear infinite alternate; }
+@keyframes ch-shake { from { transform: translate(-1.5px, 0.5px) rotate(-2deg); } to { transform: translate(1.5px, -0.5px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .pk-layer { display: none; } }
+
+/* the atmosphere (src/scripts/atmos.js), a trial: a marbled field behind everything; :root[data-bg='off'] is the plain page */
+.atmos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+:root[data-bg='off'] .atmos, :root:not([data-bg]) .atmos { display: none; }
+

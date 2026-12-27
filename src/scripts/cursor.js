@@ -22,7 +22,7 @@ export const startCursor = ({ root, signal }) => {
   document.addEventListener('mouseleave', () => { m = null; }, on);
   document.addEventListener('mouseover', (e) => {
     const t = e.target instanceof Element ? e.target : null, c = t?.closest('.card');
-    card = !!c; link = !c && !!t?.closest('a, button');
+    card = !!c; link = !c && !!t?.closest('a, button, [data-pk]');   // the margin characters can be grabbed
     if (c) nameEl.textContent = c.dataset.name;
   }, on);
   addEventListener('mousedown', () => { down = true; }, on);
