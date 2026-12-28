@@ -81,7 +81,7 @@ void main() {
 // carried silk drifts on and slowly heals back.
 const WIND = `#version 300 es
 precision highp float;
-uniform sampler2D uPrev; uniform vec2 uSim; uniform vec2 uPtr; uniform vec2 uVel; uniform float uDt; uniform float uAsp; uniform float uTime;
+uniform sampler2D uPrev; uniform vec2 uSim; uniform vec2 uPtr; uniform vec2 uVel; uniform float uDt; uniform float uAsp; uniform float uTime; uniform vec2 uBreeze; uniform float uMidX;
 out vec4 o;
 float h(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -101,6 +101,11 @@ void main() {
   vec2 dc = (uv - uPtr) * asp;
   float g = exp(-dot(dc, dc) / 0.006) * min(1.0, length(uVel) * 4.0);
   v = mix(v, uVel * 0.5, g * min(1.0, uDt * 14.0));
+  // a fast spin blows the smoke aside: out from the reel to either side, and a little along the way the reel turns
+  // (Ian, 2026-12-28); uBreeze.x is how hard, .y the reel's direction, both eased in the loop
+  // softer since (Ian, 2026-12-28: smoother): a gentle lean that eases in and out, no hard shove
+  vec2 bz = vec2(clamp((uv.x - uMidX) * 4.0, -1.0, 1.0) * 0.18, uBreeze.y * 0.08) * uBreeze.x;
+  v = mix(v, bz, min(1.0, uBreeze.x * uDt * 1.2));
   v *= pow(0.5, uDt);                                   // the gust coasts on, dying down over two or three seconds
   d *= pow(0.8, uDt);                                   // the carried silk heals back slower, over several seconds
   float m = length(d); if (m > 0.18) d *= 0.18 / m;
@@ -151,7 +156,7 @@ export function startAtmos(canvas, palettes, opts = {}) {
   let wind = null;
   if (!opts.box && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float'))) {
     const wp = link(WIND), WU = {};
-    ['uPrev', 'uSim', 'uPtr', 'uVel', 'uDt', 'uAsp', 'uTime'].forEach((k) => { WU[k] = gl.getUniformLocation(wp, k); });
+    ['uPrev', 'uSim', 'uPtr', 'uVel', 'uDt', 'uAsp', 'uTime', 'uBreeze', 'uMidX'].forEach((k) => { WU[k] = gl.getUniformLocation(wp, k); });
     const SW = 192, SH = Math.max(64, Math.round(SW * innerHeight / innerWidth));
     const buf = () => { const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null);
@@ -165,7 +170,7 @@ export function startAtmos(canvas, palettes, opts = {}) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) wind = { wp, WU, SW, SH, bufs, i: 0 };
   }
   // the cursor, in 0-1 with y up; its speed is measured per frame from where it actually got to
-  const ptr = [0.5, -2], seen = [0.5, -2], vel = [0, 0];
+  const ptr = [0.5, -2], seen = [0.5, -2], vel = [0, 0], breeze = [0, 0];
   if (wind) addEventListener('pointermove', (e) => { ptr[0] = e.clientX / innerWidth; ptr[1] = 1 - e.clientY / innerHeight; if (seen[1] < -1) { seen[0] = ptr[0]; seen[1] = ptr[1]; } }, { passive: true });
 
   const frame = (t) => {
@@ -185,8 +190,13 @@ export function startAtmos(canvas, palettes, opts = {}) {
     // the bloom: rises over about a quarter second as the reel speeds up, fades over about a second and a half after
     const want = Math.min(1, (window.reelSpeed || 0) / 0.08);
     boost += (want - boost) * (1 - Math.pow(want > boost ? 0.002 : 0.2, dt));
-    const blowing = wind && !calm.matches && seen[1] > -1;
+    // the spin's breeze: how hard rises with the reel's speed and dies down over about a second; which way it turns
+    const sp = Math.min(1, (window.reelSpeed || 0) / 0.08), rv = window.reelVel || 0;
+    breeze[0] += (sp - breeze[0]) * (1 - Math.pow(sp > breeze[0] ? 0.15 : 0.35, dt));
+    if (Math.abs(rv) > 1e-4) breeze[1] += (Math.sign(rv) - breeze[1]) * (1 - Math.pow(0.02, dt));
+    const blowing = wind && !calm.matches && (seen[1] > -1 || breeze[0] > 0.01 || wind.live);
     if (blowing) {
+      wind.live = true;
       // the cursor's speed in screen-heights a second, lightly smoothed and capped so a flick is a gust, not a gale
       let vx = (ptr[0] - seen[0]) / Math.max(dt, 1e-3), vy = (ptr[1] - seen[1]) / Math.max(dt, 1e-3);
       seen[0] = ptr[0]; seen[1] = ptr[1];
@@ -197,6 +207,7 @@ export function startAtmos(canvas, palettes, opts = {}) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform1i(WU.uPrev, 0);
       gl.uniform2f(WU.uSim, SW, SH); gl.uniform2f(WU.uPtr, ptr[0], ptr[1]); gl.uniform2f(WU.uVel, vel[0], vel[1]);
       gl.uniform1f(WU.uDt, dt); gl.uniform1f(WU.uAsp, w / hgt); gl.uniform1f(WU.uTime, time);
+      gl.uniform2f(WU.uBreeze, breeze[0], breeze[1]); gl.uniform1f(WU.uMidX, mx);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       wind.i = 1 - wind.i;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, hgt); gl.useProgram(prog);

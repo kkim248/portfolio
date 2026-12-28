@@ -66,7 +66,7 @@ const init = () => {
   }, on);
   items.forEach((li) => {
     const p = Number(li.dataset.p), a = li.querySelector('a');
-    a.addEventListener('focus', () => { if (wide.matches) goTo(p); }, on);
+    a?.addEventListener('focus', () => { if (wide.matches) goTo(p); }, on);   // About's photos are not links
   });
   goes.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go)), on));
   homes.forEach((b) => b.addEventListener('click', () => { setHome(b.dataset.devHome); history.replaceState(null, '', b.dataset.devHome === 'a' ? location.pathname : '?home=' + b.dataset.devHome); }, on));
@@ -89,9 +89,11 @@ const init = () => {
     const a = active();
     goes.forEach((b, i) => b.setAttribute('aria-current', String(i === a)));
     const prevY = ind.y;
-    spring(ind, 'y', goes[a].offsetTop, 0.12, 0.72);   // the active row's top
-    ind.h = 6 + Math.min(22, Math.abs(ind.y - prevY) * 4);
-    markEl.style.transform = `translateY(${(ind.y + 13 - ind.h / 2).toFixed(1)}px) scaleY(${(ind.h / 6).toFixed(3)})`;
+    if (goes[a] && markEl) {   // About has no index
+      spring(ind, 'y', goes[a].offsetTop, 0.12, 0.72);   // the active row's top
+      ind.h = 6 + Math.min(22, Math.abs(ind.y - prevY) * 4);
+      markEl.style.transform = `translateY(${(ind.y + 13 - ind.h / 2).toFixed(1)}px) scaleY(${(ind.h / 6).toFixed(3)})`;
+    }
     // Crate's material and its dappled light drift slowly
     const drift = !calm.matches;
     mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, drift, 2); });
@@ -111,6 +113,7 @@ const init = () => {
     const prev = cur;
     cur += (target - cur) * (calm.matches ? 0.3 : 0.085);
     vel = cur - prev;
+    window.reelVel = vel / (step || 470);   // signed: which way the reel turns (atmos.js blows the silk along it)
     window.reelSpeed = Math.abs(vel) / (step || 470);   // cards per frame; the margin characters (doodles.js) panic when it's high
     window.reelActive = active();   // the homepage atmosphere (atmos.js) takes its colours from the case study in the middle
     if (wide.matches) { drawReel(t); warp?.draw(vel, step); }

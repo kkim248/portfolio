@@ -238,4 +238,6 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .atmos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 :root[data-bg='off'] .atmos, :root:not([data-bg]) .atmos { display: none; }
 .atmos--behind { z-index: -1; }   /* case studies: under the page's own flow */
+/* phones and tablets: the page flows instead of sitting in fixed layers, so the silk goes under it (it hid the header and words) */
+@media not ((min-width: 1100px) and (min-height: 640px)) { .atmos { z-index: -1; } }
 
