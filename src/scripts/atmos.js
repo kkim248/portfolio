@@ -44,7 +44,7 @@ void main() {
   // the colour lives at the edges and corners; behind the covers the page stays white
   vec2 d = (uv - uMid) * vec2(asp, 1.0);
   // a fast spin blooms the colour: deeper, and a little further in (uBoost 0 to 1, eased in reel.js's speed)
-  float k = smoothstep(0.26 - 0.1 * uBoost, 0.95, length(d * vec2(0.62, 1.0))) * (0.95 + 0.2 * uBoost);
+  float k = smoothstep(0.26 - 0.1 * uBoost, 0.95, length(d * vec2(0.62, 1.0))) * (0.95 + 0.2 * uBoost) * (1.0 - 0.12 * uWarmOn);
   // a case study: none inside the reading column (uBox, its left and right in 0-1), easing in past its edges
   if (uBox.y > uBox.x) k = smoothstep(0.03, 0.3, max(uBox.x - uv.x, uv.x - uBox.y) * asp) * 0.72;
   vec3 soft = mix(vec3(dot(uSoft, vec3(0.3, 0.59, 0.11))), uSoft, 1.4);
@@ -52,7 +52,10 @@ void main() {
   if (uBox.y <= uBox.x) soft = mix(vec3(dot(uSoft, vec3(0.3, 0.59, 0.11))), uSoft, 1.6) * 0.93;
   vec3 deep = mix(vec3(dot(uDeep, vec3(0.3, 0.59, 0.11))), uDeep, 1.2);
   // 'matched' takes the slider too: further from white as it goes up
-  if (uWarmOn > 0.0) { float m = mix(1.0, uAmt, uWarmOn); soft = clamp(1.0 - (1.0 - soft) * m, 0.0, 1.0); deep = clamp(1.0 - (1.0 - deep) * m, 0.0, 1.0); }
+  // and is brighter: more saturated, so it reads as colour rather than weight (Ian, 2026-12-27: lighter, more vibrant)
+  if (uWarmOn > 0.0) { float m = mix(1.0, uAmt, uWarmOn);
+    soft = mix(soft, mix(vec3(dot(soft, vec3(0.3, 0.59, 0.11))), soft, 1.45), uWarmOn); deep = mix(deep, mix(vec3(dot(deep, vec3(0.3, 0.59, 0.11))), deep, 1.35), uWarmOn);
+    soft = clamp(1.0 - (1.0 - soft) * m, 0.0, 1.0); deep = clamp(1.0 - (1.0 - deep) * m, 0.0, 1.0); }
   // the cover's own ground instead (src/data/ground.ts): its colours where the cover has them, beige, pink, the dark corner
   if (uCover > 0.0) {
     vec3 g = texture(uGround, vec2(uv.x, 1.0 - uv.y)).rgb;
@@ -63,7 +66,7 @@ void main() {
   }
   vec3 col = vec3(1.0);
   // 'matched': the covers' warm pink-beige first, where the silk is thin, so the page shares the covers' undertone
-  col = mix(col, uWarm, smoothstep(0.05, 0.55, f) * 0.85 * k * uWarmOn);
+  col = mix(col, uWarm, smoothstep(0.05, 0.55, f) * 0.55 * k * uWarmOn);
   col = mix(col, soft, smoothstep(0.25, 0.95, f) * 0.95 * k);
   col = mix(col, deep, smoothstep(0.62, 1.0, f) * smoothstep(0.35, 0.9, length(r - q)) * 0.32 * k);
   col = mix(col, vec3(1.0, 0.99, 0.975), smoothstep(0.45, 0.0, f) * 0.3);   // a warm sheen where the folds thin out
