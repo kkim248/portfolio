@@ -70,8 +70,8 @@ void main() {
   col = mix(col, soft, smoothstep(0.25, 0.95, f) * 0.95 * k);
   col = mix(col, deep, smoothstep(0.62, 1.0, f) * smoothstep(0.35, 0.9, length(r - q)) * 0.32 * k);
   col = mix(col, vec3(1.0, 0.99, 0.975), smoothstep(0.45, 0.0, f) * 0.3);   // a warm sheen where the folds thin out
-  // film grain, refreshed about 18 times a second
-  col += (grain(frag + vec2(uGrainT * 113.0, uGrainT * 71.0)) - 0.5) * 0.045;
+  // film grain, refreshed about 18 times a second (a touch quieter since 2026-12-28, Ian: "a tiny too much noise")
+  col += (grain(frag + vec2(uGrainT * 113.0, uGrainT * 71.0)) - 0.5) * 0.032;
   o = vec4(col, 1.0);
 }`;
 
