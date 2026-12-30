@@ -107,6 +107,9 @@ const init = () => {
 
   const cursor = startCursor({ root, signal: ac.signal });
 
+  // phones: the reel is a plain list, so the silk follows the cover nearest the middle of the screen
+  const nearest = () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) return N - 1; let best = 0, d = Infinity; for (let i = 0; i < N; i++) { const r = items[i].getBoundingClientRect(); const c = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (c < d) { d = c; best = i; } } return best; };
+
   // ---- one loop ----
   let raf = 0;
   const frame = (t) => {
@@ -115,7 +118,7 @@ const init = () => {
     vel = cur - prev;
     window.reelVel = vel / (step || 470);   // signed: which way the reel turns (atmos.js blows the silk along it)
     window.reelSpeed = Math.abs(vel) / (step || 470);   // cards per frame; the margin characters (doodles.js) panic when it's high
-    window.reelActive = active();   // the homepage atmosphere (atmos.js) takes its colours from the case study in the middle
+    window.reelActive = wide.matches ? active() : nearest();   // the homepage atmosphere (atmos.js) takes its colours from the case study in the middle
     if (wide.matches) { drawReel(t); warp?.draw(vel, step); }
     else mats.forEach((m) => { m.style.background = mat(CRATE.blobs, CRATE.base, t, !calm.matches, 2); });
     cursor?.draw();

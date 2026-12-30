@@ -45,6 +45,10 @@ void main() {
   vec2 d = (uv - uMid) * vec2(asp, 1.0);
   // a fast spin blooms the colour: deeper, and a little further in (uBoost 0 to 1, eased in reel.js's speed)
   float k = smoothstep(0.26 - 0.1 * uBoost, 0.95, length(d * vec2(0.62, 1.0))) * (0.95 + 0.2 * uBoost) * (1.0 - 0.12 * uWarmOn);
+  // phones (a tall, narrow screen): the covers fill the width, so the colour gathers at the top and bottom of the
+  // screen and a little up the sides instead (Ian, 2026-12-29: no silk on the phone homepage)
+  if (asp < 0.8 && uBox.y <= uBox.x) k = max(max(smoothstep(0.5, 1.02, uv.y), smoothstep(0.32, -0.02, uv.y) * 0.85),
+                                            (1.0 - smoothstep(0.0, 0.12, min(uv.x, 1.0 - uv.x) * asp)) * 0.6) * (0.95 + 0.2 * uBoost);
   // a case study: none inside the reading column (uBox, its left and right in 0-1), easing in past its edges
   if (uBox.y > uBox.x) k = smoothstep(0.03, 0.3, max(uBox.x - uv.x, uv.x - uBox.y) * asp) * 0.72;
   // case-study shapes (Ian, 2026-12-29: 'tastefully'; src/components/Atmos.astro picks one), all kept light:
