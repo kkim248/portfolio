@@ -12,6 +12,7 @@
 import { Image } from 'astro:assets';
 import Fresh from '../../layouts/Fresh.astro';
 import Rail from '../../components/Rail.astro';
+import Atmos from '../../components/Atmos.astro';
 import BzDemo from '../../components/BzDemo.astro';
 import BzFlow from '../../components/BzFlow.astro';
 import '../../styles/case.css';
@@ -85,6 +86,7 @@ const objectives: [string, string, string][] = [
 ];
 ---
 <Fresh title="Buzzit, a case study by Ian Kim" description="Students wanted Buzzit, but only 22% of bookings were completed. I led the research and redesigned the whole app over one summer.">
+  <Atmos slug="buzzit" />
   <div class="cs" style={`--ground: url(${ground.src}); --case-acc: #336677; --case-acc-rgb: 51, 102, 119; --case-sel: 84, 98, 102`}>
     <Rail current="work" bare>
       <nav class="toc" aria-label="Sections">

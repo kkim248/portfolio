@@ -1,0 +1,45 @@
+---
+// The homepage's silk (src/scripts/atmos.js) behind a case study, in that project's homepage colours ('matched' in
+// src/data/reel.ts). Ian, 2026-12-27: 'seeping into the case study a bit too much'; 2026-12-29:
+// try it again, tastefully. Four light shapes on a dev bar (?silk=): margins, the opening (across the top, fading as
+// you scroll in), two corners, a thin edge glow; Off is the plain page. Ian chose Opening (live 2026-12-29); the bar is
+// localhost only. Fixed behind the page (z-index -1).
+import { reel } from '../data/reel';
+interface Props { slug: string }
+const p = reel.find((r) => r.slug === Astro.props.slug);
+const shapes: [string, string][] = [['margins', 'Margins'], ['opening', 'Opening'], ['corners', 'Corners'], ['edges', 'Edges'], ['off', 'Off']];
+---
+{p?.matched && (
+  <>
+    <canvas class="atmos atmos--behind" data-atmos-case data-palette={JSON.stringify([p.atmos])} data-matched={JSON.stringify([p.matched])} aria-hidden="true"></canvas>
+    {import.meta.env.DEV && (
+      <div class="dev-switch" role="group" aria-label="Case study silk (dev only)">
+        <span class="mono">Silk</span>
+        {shapes.map(([k, label]) => <button type="button" data-silk={k}>{label}</button>)}
+      </div>
+    )}
+  </>
+)}
+<script>
+  import { startAtmos } from '../scripts/atmos.js';
+  const cv = document.querySelector<HTMLCanvasElement>('[data-atmos-case]');
+  if (cv) {
+    const root = document.documentElement, ids: Record<string, number> = { margins: 1, opening: 2, corners: 3, edges: 4 };
+    const btns = [...document.querySelectorAll<HTMLElement>('[data-silk]')];
+    let atmos: ReturnType<typeof startAtmos> = null;
+    const set = (k: string) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.silk === k)));
+      if (k === 'off') { root.dataset.bg = 'off'; atmos?.stop(); return; }
+      root.dataset.bg = 'on';
+      // the margins shape keeps the colour out of the reading column; the others place it themselves
+      if (!atmos) { try { atmos = startAtmos(cv, JSON.parse(cv.dataset.palette!), { mid: '.cs__main', box: '.cs__main', matched: JSON.parse(cv.dataset.matched!), useMatched: true, amt: 1.1, shape: ids[k] }); } catch (e) { console.warn(e); } }
+      atmos?.setShape(ids[k]); atmos?.start();
+    };
+    btns.forEach((b) => b.addEventListener('click', () => { set(b.dataset.silk!); const u = new URL(location.href); u.searchParams.set('silk', b.dataset.silk!); history.replaceState(null, '', u); }));
+    const q = (import.meta.env.DEV && new URLSearchParams(location.search).get('silk')) || '';
+    set(q in ids || q === 'off' ? q : 'opening');
+  }
+</script>
+<style>
+  .dev-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+</style>

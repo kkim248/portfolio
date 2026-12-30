@@ -14,7 +14,7 @@ in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec3 uDeep; uniform vec3 uSoft; uniform vec2 uMid; uniform float uGrainT; uniform float uBoost; uniform vec2 uBox; uniform sampler2D uWind; uniform float uWindOn; uniform sampler2D uGround; uniform float uCover; uniform float uAmt; uniform vec3 uWarm; uniform float uWarmOn;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uDeep; uniform vec3 uSoft; uniform vec2 uMid; uniform float uGrainT; uniform float uBoost; uniform vec2 uBox; uniform sampler2D uWind; uniform float uWindOn; uniform sampler2D uGround; uniform float uCover; uniform float uAmt; uniform vec3 uWarm; uniform float uWarmOn; uniform float uShape; uniform float uFade;
 out vec4 o;
 float h(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float grain(vec2 p) { uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u); uint n = (q.x ^ q.y) * 1597334673u; n ^= n >> 16; n *= 2246822519u; n ^= n >> 13; return float(n) / 4294967295.0; }
@@ -47,6 +47,17 @@ void main() {
   float k = smoothstep(0.26 - 0.1 * uBoost, 0.95, length(d * vec2(0.62, 1.0))) * (0.95 + 0.2 * uBoost) * (1.0 - 0.12 * uWarmOn);
   // a case study: none inside the reading column (uBox, its left and right in 0-1), easing in past its edges
   if (uBox.y > uBox.x) k = smoothstep(0.03, 0.3, max(uBox.x - uv.x, uv.x - uBox.y) * asp) * 0.72;
+  // case-study shapes (Ian, 2026-12-29: 'tastefully'; src/components/Atmos.astro picks one), all kept light:
+  //   1 margins, lighter   2 the opening: across the top, fading away as you scroll in (uFade)
+  //   3 two corners: top right and bottom left   4 a thin glow round the screen's edges
+  if (uShape > 0.5) {
+    if (uShape < 1.5) k *= 0.6;
+    else if (uShape < 2.5) k = smoothstep(0.42, 1.05, uv.y) * mix(0.55, 1.0, uv.x) * 0.8;
+    else if (uShape < 3.5) k = max(1.0 - smoothstep(0.05, 0.8, length((uv - 1.0) * vec2(asp * 0.7, 1.0))),
+                                   1.0 - smoothstep(0.05, 0.7, length(uv * vec2(asp * 0.7, 1.0)))) * 0.75;
+    else k = (1.0 - smoothstep(0.0, 0.1, min(min(uv.x, 1.0 - uv.x) * asp, min(uv.y, 1.0 - uv.y)))) * 0.7;
+    k *= uFade;
+  }
   vec3 soft = mix(vec3(dot(uSoft, vec3(0.3, 0.59, 0.11))), uSoft, 1.4);
   // the homepage a shade richer and deeper, so the colour reads without the cursor near it (Ian, 2026-12-27)
   if (uBox.y <= uBox.x) soft = mix(vec3(dot(uSoft, vec3(0.3, 0.59, 0.11))), uSoft, 1.6) * 0.93;
@@ -126,7 +137,7 @@ export function startAtmos(canvas, palettes, opts = {}) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes', 'uTime', 'uDeep', 'uSoft', 'uMid', 'uGrainT', 'uBoost', 'uBox', 'uWind', 'uWindOn', 'uGround', 'uCover', 'uAmt', 'uWarm', 'uWarmOn'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+  const U = {}; ['uRes', 'uTime', 'uDeep', 'uSoft', 'uMid', 'uGrainT', 'uBoost', 'uBox', 'uWind', 'uWindOn', 'uGround', 'uCover', 'uAmt', 'uWarm', 'uWarmOn', 'uShape', 'uFade'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
 
   // the covers' grounds (opts.grounds, one grid per palette): blended on the CPU as the reel turns, uploaded when they change
   const GW = opts.groundSize?.[0] || 0, GH = opts.groundSize?.[1] || 0, grounds = opts.grounds || null;
@@ -140,7 +151,7 @@ export function startAtmos(canvas, palettes, opts = {}) {
   let pals = opts.useMatched && matched ? matched : twoTone, warmOn = pals === matched ? 1 : 0, warmNow = warmOn;
   const now = { deep: [...pals[0].deep], soft: [...pals[0].soft], warm: [...pals[0].warm] };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let w = 0, hgt = 0, mx = 0.5, box = [0, 0], time = 7, boost = 0, raf = 0, last = performance.now(), running = true;
+  let shape = opts.shape || 0, fade = 1, w = 0, hgt = 0, mx = 0.5, box = [0, 0], time = 7, boost = 0, raf = 0, last = performance.now(), running = true;
   const size = () => {
     const s = Math.min(1.25, devicePixelRatio || 1);   // the grain looks like film at about CSS-pixel size
     w = Math.round(innerWidth * s); hgt = Math.round(innerHeight * s);
@@ -218,6 +229,10 @@ export function startAtmos(canvas, palettes, opts = {}) {
     gl.uniform2f(U.uRes, w, hgt); gl.uniform1f(U.uTime, time);
     gl.uniform3fv(U.uDeep, now.deep); gl.uniform3fv(U.uSoft, now.soft); gl.uniform3fv(U.uWarm, now.warm); gl.uniform1f(U.uWarmOn, warmNow);
     gl.uniform2f(U.uMid, mx, 0.5); gl.uniform1f(U.uGrainT, calm.matches ? 0 : Math.floor(t / 55)); gl.uniform1f(U.uBoost, boost); gl.uniform2f(U.uBox, box[0], box[1]);
+    // the opening fades as you scroll past the first screen; the other shapes stay
+    const fw = shape === 2 ? 1 - Math.min(1, Math.max(0, scrollY / (innerHeight * 0.9))) : 1;
+    fade += (fw - fade) * (1 - Math.pow(0.02, dt));
+    gl.uniform1f(U.uShape, shape); gl.uniform1f(U.uFade, fade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (running) raf = requestAnimationFrame(frame);
   };
@@ -225,6 +240,7 @@ export function startAtmos(canvas, palettes, opts = {}) {
   return {
     setCover(on) { cover = on ? 1 : 0; },
     setAmount(v) { amt = v; },
+    setShape(v) { shape = v; },
     setMatched(on) { if (matched) { pals = on ? matched : twoTone; warmOn = on ? 1 : 0; } },
     stop() { running = false; cancelAnimationFrame(raf); },
     start() { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } },
