@@ -111,7 +111,7 @@
 .cut__plate img { display: block; max-width: 100%; height: auto; border-radius: var(--r-screen); box-shadow: var(--shadow-screen); }
 .tiers { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--s-3); width: 76%; }
 .tiers li { display: grid; grid-template-columns: minmax(0, 1fr) 36px 196px; align-items: center; }
-/* the tier screenshots carry their own rounded border, so no crop: the shadow follows their shape */
+/* the tier screenshots: square since 2027-01-02 (their baked-in rounded corners painted out, tier-*-sq.png) */
 .cut__plate .tiers img { width: 100%; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 18px rgba(var(--shade), 0.14)); }
 /* callouts (Ian's pick, "Tiers A"): a dot on the card's edge, a hairline out to a small white note; the one that spends in the accent */
 .tiers__line { position: relative; height: 1px; background: var(--bg); }

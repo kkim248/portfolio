@@ -81,13 +81,13 @@ const label = {
   .bz svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 
   /* request: Figma's Request Card, 361 wide */
-  .bz__req { width: 361px; display: grid; row-gap: 12px; padding: 16px; border: 1px solid var(--line2); border-radius: 16px; background: #fff; box-shadow: var(--sh-card); box-sizing: border-box; }
+  .bz__req { width: 361px; display: grid; row-gap: 12px; padding: 16px; border: 1px solid var(--line2); border-radius: 0; background: #fff; box-shadow: var(--sh-card); box-sizing: border-box; }
   .bz__req-top { display: flex; align-items: flex-start; gap: 12px; }
   .bz__req-main { flex: 1; display: grid; row-gap: 8px; }
   .bz__who, .bz__meta { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; color: var(--sec); }
   .bz .bz__face { width: 20px; height: 20px; border-radius: 50%; }
   .bz__title { font-family: var(--disp); font-size: 19px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; color: #000; }
-  .bz .bz__thumb { width: 84px; height: 84px; flex: none; border-radius: 12px; object-fit: cover; }
+  .bz .bz__thumb { width: 84px; height: 84px; flex: none; border-radius: 0; object-fit: cover; }
   .bz__line { display: block; height: 1px; background: var(--line); }
   .bz__req-foot { display: flex; align-items: center; justify-content: space-between; }
   .bz__need { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 999px; background: #fff; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); box-sizing: border-box; transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.2s var(--ease); }
@@ -100,7 +100,7 @@ const label = {
   .bz__sec { font-size: 13px; line-height: 20px; color: var(--sec); }
 
   /* tabs: Figma's tab bar, 393 wide, without the home-indicator space */
-  .bz__bar { width: 393px; height: 72px; display: flex; align-items: center; border-radius: 20px; background: #fff; box-shadow: var(--sh-card); }
+  .bz__bar { width: 393px; height: 72px; display: flex; align-items: center; border-radius: 0; background: #fff; box-shadow: var(--sh-card); }
   .bz__bar > * { flex: 1; }
   .bz__bar span { display: flex; flex-direction: column; align-items: center; font-size: 11px; line-height: 15px; font-weight: 500; letter-spacing: 0.03em; color: var(--mut); }
   .bz__bar span.is-on { font-weight: 600; color: var(--a); }
@@ -114,16 +114,16 @@ const label = {
   .bz__slot > span { grid-area: 1 / 1; position: relative; opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease, transform 0.6s var(--ease); }
   .bz__slot > span.is-on { opacity: 1; transform: none; color: var(--a); font-weight: 600; }
   .bz__slot > span.is-gone { transform: translateY(-12px); }
-  .bz__slot::before { content: ''; position: absolute; inset: -8px 4px; border-radius: 12px; background: var(--a-soft); opacity: 0; transition: opacity 0.6s ease; }
+  .bz__slot::before { content: ''; position: absolute; inset: -8px 4px; border-radius: 0; background: var(--a-soft); opacity: 0; transition: opacity 0.6s ease; }
   .bz__slot.is-flash::before { opacity: 1; }
 
   /* questions: the seller's field (Review & publish) and the buyer's answer (Request to book), side by side */
   .bz__qs { display: grid; grid-template-columns: repeat(2, 340px); gap: 24px; }
   .is-stack .bz__qs { grid-template-columns: 320px; gap: 16px; }
-  .bz__panel { display: grid; align-content: start; row-gap: 12px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: var(--sh-card); }
+  .bz__panel { display: grid; align-content: start; row-gap: 12px; padding: 16px; border-radius: 0; background: #fff; box-shadow: var(--sh-card); }
   .bz__panel--buyer { row-gap: 4px; opacity: 0.45; transition: opacity 0.5s ease; }
   .bz__panel--buyer.is-live { opacity: 1; }
-  .bz__ask { padding: 14px 16px; border: 1px solid var(--line2); border-radius: 12px; transition: border-color 0.3s ease; }
+  .bz__ask { padding: 14px 16px; border: 1px solid var(--line2); border-radius: 0; transition: border-color 0.3s ease; }
   .bz__ask-top { display: flex; align-items: center; justify-content: space-between; }
   .bz__ask-top > span { display: grid; row-gap: 2px; }
   .bz__ask-top b { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--a); }
@@ -137,7 +137,7 @@ const label = {
   .bz__hint { font-size: 13px; line-height: 20px; color: var(--sec); }
   .bz__eyebrow { font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
   .bz__q { min-height: 40px; font-size: 15px; line-height: 20px; font-weight: 600; transition: opacity 0.4s ease; }
-  .bz__field { margin-top: 12px; min-height: 46px; padding: 12px 16px; border: 1px solid var(--line2); border-radius: 12px; font-size: 15px; line-height: 22px; color: var(--ink); box-sizing: border-box; transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .bz__field { margin-top: 12px; min-height: 46px; padding: 12px 16px; border: 1px solid var(--line2); border-radius: 0; font-size: 15px; line-height: 22px; color: var(--ink); box-sizing: border-box; transition: border-color 0.25s ease, box-shadow 0.25s ease; }
   .bz .bz__field--tall { min-height: 88px; margin-top: 4px; }
   .bz__field em { font-style: normal; color: var(--mut); }
   .bz__field b { font-weight: 400; }
