@@ -113,8 +113,8 @@ const tabs = [['house', 'Home'], ['saved', 'Saved'], ['', ''], ['inbox', 'Inbox'
   .bf__cam { position: absolute; inset: 0; transform-origin: 0 0; transform: translate(var(--cx, 0px), var(--cy, 0px)) scale(var(--cz, 1)); transition: transform var(--ct, 1.6s) var(--ease); will-change: transform; }
 
   /* the phone: a thin dark rim around the 393 by 852 frame */
-  .bf__phone { position: absolute; top: 74px; left: var(--px, 553px); width: 393px; height: 852px; border-radius: 0; box-shadow: 0 0 0 9px #1b1b1d, 0 0 0 10px #3a3a3e, 0 40px 80px -20px rgba(20, 30, 35, 0.45), 0 18px 36px -18px rgba(20, 30, 35, 0.35); }
-  .bf__glass { position: absolute; inset: 0; overflow: hidden; border-radius: 0; background: #fff; }
+  .bf__phone { position: absolute; top: 74px; left: var(--px, 553px); width: 393px; height: 852px; border-radius: 54px; box-shadow: 0 0 0 9px #1b1b1d, 0 0 0 10px #3a3a3e, 0 40px 80px -20px rgba(20, 30, 35, 0.45), 0 18px 36px -18px rgba(20, 30, 35, 0.35); }
+  .bf__glass { position: absolute; inset: 0; overflow: hidden; border-radius: 54px; background: #fff; }
 
   /* screens push in from the right, the old one drifting left under it */
   .bf__scr { position: absolute; inset: 0; overflow: hidden; background: #fff; visibility: hidden; transform: translateX(100%); transition: transform 0.7s var(--push), visibility 0s 0.7s; }
@@ -131,7 +131,7 @@ const tabs = [['house', 'Home'], ['saved', 'Saved'], ['', ''], ['inbox', 'Inbox'
   .bf__chips { display: flex; gap: 8px; padding: 0 16px 16px; white-space: nowrap; }
   .bf__chips span { flex: none; display: grid; place-items: center; height: 36px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); box-sizing: border-box; }
   .bf__chips .is-on { border-color: var(--a); background: var(--a-soft); color: var(--a-deep); }
-  .bf__feat { position: relative; height: 220px; margin: 0 16px 32px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; overflow: hidden; border-radius: 0; box-shadow: var(--sh-card); box-sizing: border-box; }
+  .bf__feat { position: relative; height: 220px; margin: 0 16px 32px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; overflow: hidden; border-radius: 16px; box-shadow: var(--sh-card); box-sizing: border-box; }
   .bf__feat > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .bf__feat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26, 23, 18, 0.34) 0%, rgba(26, 23, 18, 0.34) 52.4%, rgba(26, 23, 18, 0.46) 80.8%, rgba(26, 23, 18, 0.76) 100%); }
   .bf__badge { position: relative; z-index: 1; padding: 4px 8px; border-radius: 999px; background: #fff; box-shadow: var(--sh-card); font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -144,7 +144,7 @@ const tabs = [['house', 'Home'], ['saved', 'Saved'], ['', ''], ['inbox', 'Inbox'
   .bf__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px; }
   .bf__card { display: grid; row-gap: 8px; transition: transform 0.25s var(--ease); }
   .bf__card.is-press { transform: scale(0.97); }
-  .bf__ph { position: relative; display: flex; justify-content: flex-end; align-items: flex-start; aspect-ratio: 1; padding: 8px; overflow: hidden; border-radius: 0; box-shadow: var(--sh-card); box-sizing: border-box; }
+  .bf__ph { position: relative; display: flex; justify-content: flex-end; align-items: flex-start; aspect-ratio: 1; padding: 8px; overflow: hidden; border-radius: 16px; box-shadow: var(--sh-card); box-sizing: border-box; }
   .bf__ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .bf__save { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.9); }
   .bf__ct { display: grid; row-gap: 2px; }
@@ -192,20 +192,20 @@ const tabs = [['house', 'Home'], ['saved', 'Saved'], ['', ''], ['inbox', 'Inbox'
 
   /* the request sheet rises over the listing */
   .bf__scrim { position: absolute; z-index: 3; inset: 0; background: rgba(26, 23, 18, 0.4); opacity: 0; transition: opacity 0.6s ease; }
-  .bf__sheet { position: absolute; z-index: 4; left: 0; right: 0; top: 273px; height: 579px; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; border-radius: 0; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); transform: translateY(105%); transition: transform 0.75s var(--push); box-sizing: border-box; }
+  .bf__sheet { position: absolute; z-index: 4; left: 0; right: 0; top: 273px; height: 579px; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; border-radius: 24px 24px 0 0; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); transform: translateY(105%); transition: transform 0.75s var(--push); box-sizing: border-box; }
   .is-sheet .bf__scrim { opacity: 1; } .is-sheet .bf__sheet { transform: none; }
   .bf__sheet-in { display: grid; row-gap: 16px; padding: 0 16px; }
   .bf__grab { justify-self: center; width: 36px; height: 4px; border-radius: 999px; background: var(--line2); }
   .bf__sheet-head { display: grid; row-gap: 4px; margin-bottom: 8px; }
   .bf__sheet-head h3 { font-family: var(--disp); font-size: 21px; line-height: 26px; font-weight: 500; letter-spacing: -0.01em; }
   .bf__sheet-head p { font-size: 13px; line-height: 20px; color: var(--sec); }
-  .bf__item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 0; background: var(--wash); }
-  .bf__item img { width: 64px; height: 64px; border-radius: 0; object-fit: cover; }
+  .bf__item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+  .bf__item img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
   .bf__item p { display: grid; row-gap: 2px; font-size: 13px; line-height: 20px; color: var(--sec); }
   .bf__item b { font-size: 15px; line-height: 22px; font-weight: 600; color: #000; }
   .bf__ask { display: grid; row-gap: 4px; }
   .bf__q { font-size: 15px; line-height: 20px; font-weight: 600 !important; }
-  .bf__field { position: relative; padding: 12px 16px; border: 1px solid var(--line2); border-radius: 0; font-size: 15px; line-height: 22px; color: var(--ink); transition: border-color 0.25s ease, box-shadow 0.25s ease; box-sizing: border-box; }
+  .bf__field { position: relative; padding: 12px 16px; border: 1px solid var(--line2); border-radius: 12px; font-size: 15px; line-height: 22px; color: var(--ink); transition: border-color 0.25s ease, box-shadow 0.25s ease; box-sizing: border-box; }
   .bf__field--answer { height: 112px; margin-top: 4px !important; }
   .bf__field--note { height: 72px; }
   .bf__field em { font-style: normal; color: var(--mut); }
@@ -223,8 +223,8 @@ const tabs = [['house', 'Home'], ['saved', 'Saved'], ['', ''], ['inbox', 'Inbox'
   .bf__chead b { font-size: 15px; line-height: 22px; font-weight: 600; }
   .bf__icon44 { width: 44px; height: 44px; display: grid; place-items: center; }
   .bf .bf__av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
-  .bf__order { display: flex; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 12px; border: 1px solid var(--line2); border-radius: 0; box-shadow: var(--sh-card); transition: border-color 0.5s ease; }
-  .bf__order > img:first-child { width: 44px; height: 44px; border-radius: 0; object-fit: cover; }
+  .bf__order { display: flex; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 12px; border: 1px solid var(--line2); border-radius: 12px; box-shadow: var(--sh-card); transition: border-color 0.5s ease; }
+  .bf__order > img:first-child { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
   .bf__order p { flex: 1; display: grid; }
   .bf__order b { font-size: 15px; line-height: 22px; font-weight: 500; }
   .bf__trades { margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--ink); }
@@ -238,12 +238,12 @@ const tabs = [['house', 'Home'], ['saved', 'Saved'], ['', ''], ['inbox', 'Inbox'
   .bf__day { justify-self: center; padding: 8px 0 4px; font-size: 12px; line-height: 16px; font-weight: 600 !important; color: var(--mut); }
   .bf__pair { display: grid; } .bf__pair > * { grid-area: 1 / 1; }
   .bf__msg { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; opacity: 0; transform: translateY(12px); transition: opacity 0.45s ease, transform 0.6s var(--push); }
-  .bf__msg span { max-width: 306.5px; padding: 12px 16px; border-radius: 0; background: var(--sunk); font-size: 15px; line-height: 20px; box-sizing: border-box; }
+  .bf__msg span { max-width: 306.5px; padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: var(--sunk); font-size: 15px; line-height: 20px; box-sizing: border-box; }
   .bf__msg small { font-size: 12px; line-height: 16px; color: var(--mut); }
   .bf__msg--me { align-items: flex-end; }
-  .bf__msg--me span { border-radius: 0; background: var(--a); color: #fff; }
+  .bf__msg--me span { border-radius: 18px 18px 4px 18px; background: var(--a); color: #fff; }
   .bf__typing { align-self: start; opacity: 0; transition: opacity 0.35s ease; }
-  .bf__typing span { display: flex; gap: 4px; width: max-content; padding: 18px 16px; border-radius: 0; background: var(--sunk); }
+  .bf__typing span { display: flex; gap: 4px; width: max-content; padding: 18px 16px; border-radius: 18px 18px 18px 4px; background: var(--sunk); }
   .bf__typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--mut); animation: bf-dot 1.1s ease-in-out infinite; }
   .bf__typing i:nth-child(2) { animation-delay: 0.15s; } .bf__typing i:nth-child(3) { animation-delay: 0.3s; }
   @keyframes bf-dot { 50% { transform: translateY(-3px); opacity: 0.5; } }

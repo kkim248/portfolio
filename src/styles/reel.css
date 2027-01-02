@@ -48,7 +48,9 @@
 
   /* shape and depth */
   --r-cover: 0;      /* square corners everywhere: covers, photos, plates (Ian, 2027-01-02) */
-  --r-screen: 0;     /* and the screens, boxes and notes inside them */
+  --r-screen: 10px;  /* app screens and UI keep their corners, like the real thing (Ian, 2027-01-02) */
+  --r-phone: 16px;   /* a phone screenshot on its own */
+  --r-box: 0;        /* text boxes, notes, tables: square like the pictures */
   --r-full: 999px;
   --r-dot: 50%;
   --r-marker: 3px;
