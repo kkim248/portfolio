@@ -171,7 +171,7 @@
 .cut--wide .cut__plate--doc { padding: 7% 9%; }
 
 /* phone recordings in the same row: clipped to the phone's own corners */
-.phones video { display: block; width: 100%; height: auto; aspect-ratio: 600 / 1306; border-radius: 9% / 4.1%; box-shadow: var(--shadow-screen); }
+.phones video { display: block; width: 100%; height: auto; aspect-ratio: 600 / 1306; border-radius: var(--r-screen); box-shadow: var(--shadow-screen); }
 .phones--video li { flex-basis: 30%; }
 
 /* a finding beside the screen it's about: the screen small on a square of ground, the finding in a grey box */

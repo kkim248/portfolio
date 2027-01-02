@@ -47,8 +47,8 @@
   --row: 26px;                          /* index row */
 
   /* shape and depth */
-  --r-cover: 16px;
-  --r-screen: 10px;
+  --r-cover: 0;      /* square corners everywhere: covers, photos, plates (Ian, 2027-01-02) */
+  --r-screen: 0;     /* and the screens, boxes and notes inside them */
   --r-full: 999px;
   --r-dot: 50%;
   --r-marker: 3px;
@@ -193,7 +193,7 @@ body.fresh { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 
   /* a, column (segerman.dev): a narrower column of covers stacked tight, all equal; the names live in the index.
      The centred cover keeps its caption (name, one line, status) for quick context (2026-12-08) */
-  :root[data-home='a'] .reel { --cw: min(70svh, 100vw - 760px, 680px); }
+  :root[data-home='a'] .reel { --cw: min(76svh, 100vw - 720px, 740px); }   /* a touch bigger (Ian, 2027-01-02; was 70svh, 100vw - 760px, 680px) */
   :root[data-home='a'] .index__mark { display: none; }   /* a: just the names, the current one in ink */
   :root[data-home='a'] .card__cap > .mono { display: none; }   /* a: the caption is just the name and its line; Ian didn't like the status on the right */
 

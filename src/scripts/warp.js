@@ -145,7 +145,7 @@ export const startWarp = (canvas, items, { mat }) => {
       gl.bindTexture(gl.TEXTURE_2D, c.tex);
       gl.uniform4f(U.uRect, r.left, r.top, r.width, r.height);
       gl.uniform2f(U.uSize, r.width, r.height);
-      gl.uniform1f(U.uRadius, 16 * r.width / c.media.offsetWidth);
+      gl.uniform1f(U.uRadius, Math.max(0.5, (parseFloat(getComputedStyle(c.media).borderTopLeftRadius) || 0) * r.width / c.media.offsetWidth));   // the card's own corner (square since 2027-01-02); at least half a pixel, or the edge antialiasing halves the alpha
       gl.uniform4f(U.uCrop, ...c.crop);
       gl.uniform1f(U.uAlpha, alpha); gl.uniform1f(U.uZoom, c.zoom);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
